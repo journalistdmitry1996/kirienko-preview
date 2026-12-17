@@ -1,0 +1,70 @@
+import json
+from datetime import timedelta
+from django.test import TestCase, Client, override_settings
+from django.utils import timezone
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.exceptions import ValidationError
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from .models import Inquiry, Event, ContentBlock
+
+@override_settings(REQUESTS_ENABLED=True,CONSENT_VERSION="test-v1")
+class IntakeTests(TestCase):
+    def setUp(self):
+        self.client=Client(enforce_csrf_checks=True)
+        self.token=self.client.get("/api/request-config/",secure=True).json()["csrfToken"]
+        self.payload={"kind":"composition","name":"Synthetic","contact_type":"email","contact":"test@example.invalid","details":"Test only","location_date":"","consent":True,"consent_version":"test-v1"}
+    def send(self, payload=None, token=True, **kw):
+        headers={"HTTP_X_CSRFTOKEN":self.token} if token else {}
+        return self.client.post("/api/requests/",json.dumps(self.payload if payload is None else payload),content_type="application/json",secure=True,**headers,**kw)
+    def test_valid(self):
+        r=self.send()
+        self.assertEqual(r.status_code,201)
+        self.assertEqual(Inquiry.objects.count(),1)
+        self.assertNotIn("Synthetic",r.content.decode())
+    def test_csrf(self):
+        self.assertEqual(self.send(token=False).status_code,403)
+        self.assertEqual(self.send(HTTP_ORIGIN="https://evil.example").status_code,403)
+        self.assertFalse(Inquiry.objects.exists())
+    def test_bad_consent_and_schema(self):
+        for patch in ({"consent":False},{"consent":"true"},{"consent_version":"old"},{"contact":"bad"},{"details":"x"*2001},{"unexpected":"x"},{"name":123}):
+            self.assertEqual(self.send({**self.payload,**patch}).status_code,400)
+        self.assertFalse(Inquiry.objects.exists())
+    @override_settings(REQUESTS_ENABLED=False)
+    def test_disabled(self):
+        self.assertEqual(self.send().status_code,503)
+        self.assertEqual(self.client.get("/api/request-config/",secure=True).status_code,503)
+        self.assertFalse(Inquiry.objects.exists())
+    def test_admin_requires_otp(self):
+        u=get_user_model().objects.create_user("staff",password="synthetic-only-password",is_staff=True,is_superuser=True)
+        self.client.force_login(u)
+        r=self.client.get("/admin/",secure=True)
+        self.assertEqual(r.status_code,302)
+        self.assertIn("/admin/login/",r.url)
+    def test_retention(self):
+        self.send()
+        Inquiry.objects.update(expires_at=timezone.now()-timedelta(days=1))
+        call_command("purge_inquiries",stdout=StringIO())
+        self.assertEqual(Inquiry.objects.count(),1)
+        call_command("purge_inquiries","--apply",stdout=StringIO())
+        self.assertFalse(Inquiry.objects.exists())
+    def test_export(self):
+        self.send()
+        Event.objects.create(title="Public event",city="Test",venue="Test",date="2027-01-01",published=True)
+        Event.objects.create(title="Hidden event",city="Test",venue="Test",date="2027-01-01")
+        ContentBlock.objects.create(key="public",title="Public",text="Public content",published=True)
+        ContentBlock.objects.create(key="hidden",title="Hidden",text="Private draft")
+        with TemporaryDirectory() as d:
+            call_command("export_public",d,stdout=StringIO())
+            s=(Path(d)/"content-data.js").read_text()
+            self.assertIn("Public event",s)
+            self.assertNotIn("Hidden event",s)
+            self.assertNotIn("Synthetic",s)
+            self.assertNotIn("Private draft",(Path(d)/"content-blocks.json").read_text())
+    def test_ticket_url(self):
+        for url in ("https://afisha.yandex.ru.evil.example/","https://afisha.yandex.ru@evil.example/","http://afisha.yandex.ru/"):
+            e=Event(title="x",city="x",venue="x",date="2027-01-01",ticket_url=url)
+            with self.assertRaises(ValidationError):
+                e.full_clean()

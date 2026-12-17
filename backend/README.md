@@ -1,0 +1,18 @@
+# Backend v9 — development branch only
+No live personal data. Do not turn on the form on GitHub Pages. Source is public; no secrets or real data belong here.
+Django 5.2 LTS + PostgreSQL + OTP admin. This replaces the previously proposed Directus for the prototype to keep the request processing, CMS models and permissions in one framework. The public site remains a static snapshot.
+ 
+## Included
+- JSON intake endpoint with strict field schema, same-origin CSRF, required explicit boolean consent and matching version; off by default.
+- Admin with staff permission checks and TOTP via OTPAdminSite; use individually named accounts. Provision TOTP locally using Django shell and django_otp.plugins.otp_totp.models.TOTPDevice; display config_url only in a private terminal and verify enrolment before exposing admin. Do not print secrets in CI. No public registration or password reset.
+- Models for inquiries, events and text blocks. Export only published events and blocks, with explicit public-field projection. Event JS matches existing frontend; content blocks JSON is not yet connected to the UI.
+- Purge command: dry run by default; apply only under approved retention procedure, including backups and destruction evidence.
+ 
+## Installation (staging)
+Use a Russian-hosted isolated staging system with synthetic records. Copy .env.example to .env, chmod 600, fill strong random secrets and domain. Keep requests off. Run docker compose build, docker compose up -d db, docker compose run --rm app python manage.py migrate, then createsuperuser, then docker compose up -d app. For local admin, use a trusted HTTPS reverse proxy and SSH/VPN access. Collect admin static files into a dedicated nonpublic build volume or host directory before enabling the proxy. App is loopback-only; database has no published port. Do not expose gunicorn directly.
+ 
+## Release gates
+Operator identity and contact, actual legal basis, separate approved consent text/version, Russian location of DB/backups/logs/mail/monitoring, notification under art. 22 if required, retention and request handling, and incident plan (art. 21: 24h/72h if applicable). Art. 18(5) localization; art. 9 separate consent; art. 19 security. Evaluate technical logs and foreign preview hosting separately. GitHub Pages must never collect actual requests. 
+Before activation: production TLS, reverse-proxy overwrite X-Forwarded-Proto, no public admin route (VPN/internal proxy), request and login rate limits, strict body limits, dependency and image scans, password/TOTP enrolment and recovery, least-privilege groups (editors events/content only; director requests), audit access and deletion, encrypted backups and restore drills, model threat assessment, legal review. No external form services or Yandex secret in browser. Set AK_REQUESTS_ENABLED only after approved release gate; env flag is not proof of legal compliance.
+ 
+Open items: frontend live form connection (same-origin), media uploads, separate role provisioning, read-access audit, exact backup/restore automation, content-block frontend rendering, Yandex partner data, operational monitoring and production penetration test. Do not deploy backend in current public preview.
