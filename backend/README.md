@@ -22,3 +22,6 @@ After migrations, run `docker compose run --rm app python manage.py setup_roles`
 
 ## Intake hardening
 Strict UTF-8 JSON, duplicate keys and nonstandard constants rejected, 16 KiB request body limit, malformed Unicode/control-character checks, no-cache responses. These controls are defense in depth; the public reverse proxy must also enforce body and rate limits.
+
+## Public Nginx security snippets
+Use only inside a real HTTPS virtual host rooted at the isolated public build. Install nginx-rate-zones.conf at http scope and include nginx-public-headers.conf and nginx-public-locations.conf inside the HTTPS server. Do not include nginx-ci.conf in production. CI validates syntax, security headers on 200 and 404, hidden/config files and admin route blocking. TLS certificates, private admin virtual host, firewall, real IP topology, rate-limit behavior, and server configuration remain deployment gates. CSP currently permits only self-hosted assets and same-origin fetch; third-party widgets require a separate security review. The public root must never contain source or secrets, even if deny rules exist.
