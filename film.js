@@ -1,0 +1,10 @@
+(()=>{
+ const dialog=document.querySelector('.film-dialog'),film=dialog.querySelector('video'),bg=document.querySelector('.home-video'),toggle=document.querySelector('.motion-toggle'),error=dialog.querySelector('.film-error');
+ let trigger;
+ document.querySelectorAll('[data-film]').forEach(a=>{a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',e=>{if(!dialog.showModal)return;e.preventDefault();trigger=a;bg.pause();error.hidden=true;film.src='assets/promo.mp4';dialog.showModal();film.play().catch(()=>{});});});
+ film.addEventListener('error',()=>{if(dialog.open)error.hidden=false});
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ dialog.addEventListener('close',()=>{film.pause();film.removeAttribute('src');film.load();if(bg.closest('.page').classList.contains('active')&&!bg.dataset.paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)bg.play().catch(()=>{});trigger?.focus()});
+ toggle.onclick=()=>{if(bg.dataset.paused){delete bg.dataset.paused;bg.play().catch(()=>{});toggle.textContent='Ⅱ  Пауза фона';toggle.setAttribute('aria-pressed','false')}else{bg.dataset.paused='1';bg.pause();toggle.textContent='▶  Оживить фон';toggle.setAttribute('aria-pressed','true')}};
+})();
