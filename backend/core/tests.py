@@ -18,7 +18,9 @@ class IntakeTests(TestCase):
         self.payload={"kind":"composition","name":"Synthetic","contact_type":"email","contact":"test@example.invalid","details":"Test only","location_date":"","consent":True,"consent_version":"test-v1"}
     def send(self, payload=None, token=True, **kw):
         headers={"HTTP_X_CSRFTOKEN":self.token} if token else {}
-        return self.client.post("/api/requests/",json.dumps(self.payload if payload is None else payload),content_type="application/json",secure=True,**headers,**kw)
+        headers["HTTP_ORIGIN"] = "https://testserver"
+        headers.update(kw)
+        return self.client.post("/api/requests/",json.dumps(self.payload if payload is None else payload),content_type="application/json",secure=True,**headers)
     def test_valid(self):
         r=self.send()
         self.assertEqual(r.status_code,201)

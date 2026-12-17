@@ -19,9 +19,6 @@ class InquiryAdmin(admin.ModelAdmin):
         elif obj.status != "closed":
             obj.closed_at = None
         super().save_model(request,obj,form,change)
-    def log_change(self, request, obj, message):
-        # Log status changes, not contact or message contents.
-        super().log_change(request,obj,["Изменён статус заявки"] if isinstance(message,str) else message)
 
 secure_admin.register(Inquiry, InquiryAdmin)
 secure_admin.register(Event, type("EventAdmin",(admin.ModelAdmin,),{"list_display":("title","city","date","status","published"),"list_filter":("published","status")}))
