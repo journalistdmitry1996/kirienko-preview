@@ -70,3 +70,27 @@ class IntakeTests(TestCase):
             e=Event(title="x",city="x",venue="x",date="2027-01-01",ticket_url=url)
             with self.assertRaises(ValidationError):
                 e.full_clean()
+
+    def test_roles(self):
+        from django.contrib.auth.models import Group
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+        call_command("setup_roles",stdout=StringIO())
+        user=get_user_model().objects.create_user("editor",password="synthetic-only-password",is_staff=True)
+        user.groups.add(Group.objects.get(name="Content editors"))
+        self.assertTrue(user.has_perm("core.change_event"))
+        self.assertFalse(user.has_perm("core.view_inquiry"))
+        device=TOTPDevice.objects.create(user=user,name="test")
+        self.client.force_login(user)
+        session=self.client.session
+        session["otp_device_id"]=device.persistent_id
+        session.save()
+        self.assertEqual(self.client.get("/admin/core/event/",secure=True).status_code,200)
+        self.assertEqual(self.client.get("/admin/core/inquiry/",secure=True).status_code,403)
+    def test_managers_cannot_delete_requests(self):
+        from django.contrib.auth.models import Group
+        call_command("setup_roles",stdout=StringIO())
+        user=get_user_model().objects.create_user("manager",is_staff=True)
+        user.groups.add(Group.objects.get(name="Inquiry managers"))
+        self.assertTrue(user.has_perm("core.view_inquiry"))
+        self.assertFalse(user.has_perm("core.delete_inquiry"))
+        self.assertFalse(user.has_perm("core.change_event"))
