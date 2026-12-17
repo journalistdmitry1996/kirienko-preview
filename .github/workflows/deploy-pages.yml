@@ -36,9 +36,7 @@ jobs:
           ! grep -q 'Тестовый сайт · подготовка GitHub Pages' index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload public site
+        with:      - name: Upload public site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
