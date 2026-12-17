@@ -69,3 +69,19 @@ jobs:
           "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=15000 --dump-dom http://127.0.0.1:8766/tests/intake-smoke.html >/tmp/intake-result.html
           cat /tmp/intake-result.html
           grep -q 'PASS 5 intake scenarios' /tmp/intake-result.html
+      - name: Build and verify independent SEO routes
+        working-directory: .
+        run: |
+          out="$(mktemp -d)/site"
+          python tools/build_routes.py --out "$out"
+          python tests/verify-routes.py "$out"
+          mkdir "$out/tests"
+          cp tests/route-smoke.html tests/route-smoke.js "$out/tests/"
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory "$out" >/tmp/route-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8767/tests/route-smoke.html >/dev/null && break; sleep 1; done
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8767/tests/route-smoke.html >/tmp/route-result.html
+          cat /tmp/route-result.html
+          grep -q 'PASS 8 routes and navigation' /tmp/route-result.html

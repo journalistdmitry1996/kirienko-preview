@@ -1,0 +1,11 @@
+/* Multi-page routes: existing cinematic style, with navigable links without JS. */
+.route-page .arrow-btn{display:grid;place-items:center}
+.route-page:not(.route-js) .menu-toggle{display:none}
+@media(max-width:1390px){
+  .route-page:not(.route-js) .header{height:auto;min-height:78px;flex-wrap:wrap}
+  .route-page:not(.route-js) .nav{display:flex;position:static;flex-wrap:wrap;gap:8px 14px;width:100%;padding:6px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .route-page .transition,.route-page .page{transition:none!important}
+  .route-page .transition>span{animation:none}
+}

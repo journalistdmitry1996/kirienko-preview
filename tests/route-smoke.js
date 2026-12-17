@@ -1,0 +1,34 @@
+(async()=>{
+ const output=document.getElementById('result'), frame=document.getElementById('site');
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const load=url=>new Promise(resolve=>{frame.onload=resolve;frame.src=url});
+ try{
+  for(const key of ['','about','events','media','program','holiday','studio','portfolio']){
+   await load('../'+(key?key+'/':''));
+   const d=frame.contentDocument,w=frame.contentWindow;
+   check(d.querySelectorAll('h1').length===1,'heading '+key);
+   check(d.body.dataset.route===(key||'home'),'route '+key);
+   check(d.body.classList.contains('route-js'),'script '+key);
+   check(d.querySelector('.page.active'),'active '+key);
+   check(d.querySelector('.next').href,'next '+key);
+   const button=d.querySelector('.page.active [data-request]')||d.querySelector('.header-cta');
+   button.click();
+   check(d.querySelector('#request-dialog').open,'form '+key);
+   check(d.querySelector('#request-preview fieldset').disabled,'form enabled '+key);
+   d.querySelector('.request-close').click();
+   const promo=d.querySelector('.page.active [data-film]');
+   if(promo){
+     promo.click();
+     check(d.querySelector('.film-dialog').open,'film '+key);
+     check(new URL(d.querySelector('.film-dialog video').src).pathname.endsWith('/assets/promo.mp4'),'film source '+key);
+     d.querySelector('.film-close').click();
+   }
+  }
+  await load('../studio/');
+  await new Promise(resolve=>{frame.onload=resolve;frame.contentDocument.querySelector('.nav a[data-page="holiday"]').click()});
+  check(frame.contentDocument.body.dataset.route==='holiday','navigation');
+  await new Promise(resolve=>{frame.onload=resolve;frame.contentWindow.history.back()});
+  check(frame.contentDocument.body.dataset.route==='studio','back');
+  output.textContent='PASS 8 routes and navigation';
+ }catch(e){output.textContent='FAIL '+e.message}
+})();
