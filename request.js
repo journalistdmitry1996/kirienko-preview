@@ -9,6 +9,7 @@
     other: 'Обсудить сотрудничество'
   });
   let opener = null;
+  document.getElementById('request-preview')?.addEventListener('submit', event => event.preventDefault());
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[data-request], a[href="#cooperation"]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
