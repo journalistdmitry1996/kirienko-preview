@@ -42,6 +42,9 @@ jobs:
           cp -r assets _public/
           grep -q "form-action 'none'" index.html
           grep -q '<fieldset disabled>' index.html
+          grep -q 'noindex,nofollow' index.html
+          ! grep -Eq 'demoEvents|Демонстрационный концерт|events-demo-warning' events.js index.html
+          test -s assets/favicon.svg
       - name: Browser smoke test for all booking buttons
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/kirienko-http.log 2>&1 &

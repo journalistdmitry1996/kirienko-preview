@@ -47,3 +47,25 @@ jobs:
         run: |
           docker run --rm --read-only --tmpfs /tmp kirienko-backend-ci sh -ec 'test "$(id -u)" = 10001'
           docker run --rm --read-only --tmpfs /tmp -e AK_TEST=1 -e POSTGRES_PASSWORD=synthetic-ci-only kirienko-backend-ci python manage.py check
+      - name: Browser intake safety tests (synthetic only)
+        working-directory: .
+        run: |
+          trap 'rm -f tests/intake-enabled.html; kill "${server:-0}" 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path("index.html").read_text()
+          assert 'data-consent-version=""' in s
+          # Temporary fixture lives at the same origin. Rewrite relative links.
+          s=s.replace('data-consent-version=""','data-consent-version="synthetic-v1"')
+          # Avoid base element because the CSP explicitly forbids it.
+          import re
+          s=re.sub(r'(src|href|poster)="((?:assets/|style\.css|[a-z-]+\.js|(?:privacy|consent|cookies|legal)\.html)[^"]*)"',r'\1="../\2"',s)
+          Path("tests/intake-enabled.html").write_text(s)
+          PY
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/intake-http.log 2>&1 &
+          server=$!
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/tests/intake-smoke.html >/dev/null && break; sleep 1; done
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=15000 --dump-dom http://127.0.0.1:8766/tests/intake-smoke.html >/tmp/intake-result.html
+          cat /tmp/intake-result.html
+          grep -q 'PASS 5 intake scenarios' /tmp/intake-result.html
