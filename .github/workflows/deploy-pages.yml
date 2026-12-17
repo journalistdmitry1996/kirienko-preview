@@ -34,12 +34,20 @@ jobs:
           test -s assets/audience.jpg
           test -s assets/stage.jpg
           ! grep -q 'Тестовый сайт · подготовка GitHub Pages' index.html
+      - name: Validate scripts and isolate public files
+        run: |
+          for f in *.js; do node --check "$f"; done
+          mkdir -p _public
+          cp index.html 404.html privacy.html cookies.html legal.html consent.html robots.txt .nojekyll style.css script.js film.js privacy.js events.js content-data.js request.js _public/
+          cp -r assets _public/
+          grep -q "form-action 'none'" index.html
+          grep -q '<fieldset disabled>' index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload public site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _public
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
