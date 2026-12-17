@@ -31,3 +31,6 @@ The frontend is disabled by default, even when opened locally. Only a deployment
 
 ## Independent SEO routes (preview build)
 Run `python tools/build_routes.py --out /path/to/new/public` from the repository root. This produces eight independent HTML pages, each with one H1, title, description, genuine links and note animation before navigation. Optional `--origin https://confirmed-domain.example` adds per-route canonicals/OG URLs; do not guess the real domain. Noindex and disabled intake remain mandatory for this build; no sitemap or production index activation until approved. Serve the generated output only, not the repository. The public GitHub Pages branch is unaffected. Test direct URLs, links, modal behavior and back navigation in CI. The current hash-based template remains the editable source.
+
+## Real browser integration check
+CI uses a loopback-only HTTPS test server and ephemeral synthetic consent/credentials to exercise the actual Django API and PostgreSQL from Chromium, verify exactly one saved record, and delete it. Self-signed certificate trust bypass is limited to this CI fixture, never production. The fixture and its temporary generated files must not be deployed.

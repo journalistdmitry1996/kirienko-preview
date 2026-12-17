@@ -85,3 +85,31 @@ jobs:
           "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8767/tests/route-smoke.html >/tmp/route-result.html
           cat /tmp/route-result.html
           grep -q 'PASS 8 routes and navigation' /tmp/route-result.html
+      - name: End-to-end HTTPS intake with actual Django and PostgreSQL
+        working-directory: .
+        env:
+          AK_REQUESTS_ENABLED: "1"
+          AK_CONSENT_VERSION: synthetic-v1
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'if [ -n "${server:-}" ]; then kill "$server" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
+          python tools/build_routes.py --out "$tmp/public"
+          python - "$tmp/public/studio/index.html" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          assert 'data-consent-version=""' in s
+          p.write_text(s.replace('data-consent-version=""','data-consent-version="synthetic-v1"'))
+          PY
+          mkdir "$tmp/public/tests"
+          cp tests/live-intake.html tests/live-intake.js "$tmp/public/tests/"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$tmp/local.key" -out "$tmp/local.crt" >/dev/null 2>&1
+          python tests/live_intake_server.py "$tmp/public" "$tmp/local.crt" "$tmp/local.key" >"$tmp/server.log" 2>&1 &
+          server=$!
+          for i in $(seq 1 20); do curl -kfsS https://localhost:8768/tests/live-intake.html >/dev/null && break; sleep 1; done
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --ignore-certificate-errors --virtual-time-budget=20000 --dump-dom https://localhost:8768/tests/live-intake.html >"$tmp/result"
+          cat "$tmp/result"
+          grep -q 'PASS real HTTPS browser intake' "$tmp/result"
+          python backend/manage.py shell -c "from core.models import Inquiry; q=Inquiry.objects.filter(contact='intake-ci@example.invalid'); assert q.count()==1; assert q.get().consent_version=='synthetic-v1'; q.delete(); print('PASS exactly one real database record, then deleted')"
