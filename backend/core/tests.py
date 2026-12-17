@@ -94,3 +94,30 @@ class IntakeTests(TestCase):
         self.assertTrue(user.has_perm("core.view_inquiry"))
         self.assertFalse(user.has_perm("core.delete_inquiry"))
         self.assertFalse(user.has_perm("core.change_event"))
+
+    def raw(self, body, content_type="application/json"):
+        return self.client.post("/api/requests/",body,content_type=content_type,secure=True,
+            HTTP_X_CSRFTOKEN=self.token,HTTP_ORIGIN="https://testserver")
+    def test_strict_json(self):
+        valid=json.dumps(self.payload)
+        for body in (valid[:-1]+',"consent":true}', b'{"a": "\xff"}',
+                     b'{"a": NaN}', b"["*2000+b"]"*2000, b"null"):
+            self.assertEqual(self.raw(body).status_code,400)
+        self.assertEqual(self.raw(valid.encode("utf-16")).status_code,400)
+        self.assertEqual(self.raw(valid,"text/plain").status_code,415)
+        self.assertFalse(Inquiry.objects.exists())
+    def test_body_limit(self):
+        self.assertEqual(self.raw(b"x"*16385).status_code,413)
+        self.assertFalse(Inquiry.objects.exists())
+    def test_unicode_and_control_characters(self):
+        for patch in ({"details":"\ud800"},{"name":"\u0000"},{"name":"foo\nbar"},{"contact":"a\u007fb@example.invalid"}):
+            self.assertEqual(self.send({**self.payload,**patch}).status_code,400)
+        self.assertFalse(Inquiry.objects.exists())
+    def test_no_cache_or_personal_data(self):
+        r=self.send()
+        self.assertEqual(r.status_code,201)
+        self.assertIn("no-store",r["Cache-Control"])
+        self.assertNotIn(self.payload["contact"],r.content.decode())
+        item=Inquiry.objects.get()
+        self.assertEqual(item.consent_version,"test-v1")
+        self.assertLess(item.created_at,item.expires_at)

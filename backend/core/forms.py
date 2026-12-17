@@ -24,6 +24,6 @@ class InquiryForm(forms.Form):
             if not re.fullmatch(r"\+?[0-9 ()-]{7,25}", contact) or not 7 <= len(re.sub(r"\D","",contact)) <= 15:
                 self.add_error("contact","Некорректный номер")
         for field in ("name","contact","location_date","details"):
-            if any(ord(c)<32 and c not in "\n\r\t" for c in data.get(field,"")):
+            if any((ord(c)<32 and c not in ("\n\r\t" if field=="details" else "")) or 0xD800 <= ord(c) <= 0xDFFF or 0x7F <= ord(c) <= 0x9F for c in data.get(field,"")):
                 self.add_error(field,"Недопустимые символы")
         return data

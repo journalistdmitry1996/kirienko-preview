@@ -3,7 +3,7 @@ Development only. No production data or secrets may enter GitHub.
  
 | Surface | Existing control | Remaining production gate |
 |---|---|---|
-| Request intake | schema/length, same-origin CSRF, separate versioned consent, disabled default | same-origin UI, reverse proxy limits tested, spam controls |
+| Request intake | strict JSON/UTF-8/schema/body length, same-origin CSRF, separate versioned consent, disabled default | same-origin UI, reverse proxy limits tested, spam controls |
 | Admin | OTPAdminSite, staff groups, no public registration | VPN-only host, individual device enrollment/recovery, login limit, access audit |
 | Database | ORM, isolated container network | split migration and runtime DB credentials, encrypted storage, restricted backup access |
 | CMS publication | explicit public fields, draft filter, validated ticket hosts | review content for personal data/copyright, frontend integration |

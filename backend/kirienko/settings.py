@@ -68,5 +68,5 @@ OTP_TOTP_THROTTLE_FACTOR = 2
 REQUESTS_ENABLED = os.getenv("AK_REQUESTS_ENABLED") == "1"
 CONSENT_VERSION = os.getenv("AK_CONSENT_VERSION", "")
 RETENTION_DAYS = int(os.getenv("AK_RETENTION_DAYS", "90"))
-if REQUESTS_ENABLED and not TEST and (os.getenv("AK_OPERATOR_APPROVED") != "1" or not CONSENT_VERSION or not 1 <= RETENTION_DAYS <= 365):
+if REQUESTS_ENABLED and not TEST and (os.getenv("AK_OPERATOR_APPROVED") != "1" or not 1 <= len(CONSENT_VERSION) <= 100 or not 1 <= RETENTION_DAYS <= 365):
     raise ImproperlyConfigured("Operator approval, consent version and retention policy required")

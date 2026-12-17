@@ -19,3 +19,6 @@ Open items: frontend live form connection (same-origin), media uploads, separate
 
 ## New operational tools
 After migrations, run `docker compose run --rm app python manage.py setup_roles` to create exact content-editor and inquiry-manager groups. Assign only required groups to individual non-superuser staff; confirm OTP enrolment. `deploy/backup.sh` is an encrypted local dump template; install age, configure a Russian backup destination and separate recovery key, test restore and rotation before production. See THREAT-MODEL.md.
+
+## Intake hardening
+Strict UTF-8 JSON, duplicate keys and nonstandard constants rejected, 16 KiB request body limit, malformed Unicode/control-character checks, no-cache responses. These controls are defense in depth; the public reverse proxy must also enforce body and rate limits.
