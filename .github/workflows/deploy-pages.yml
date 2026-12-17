@@ -42,6 +42,16 @@ jobs:
           cp -r assets _public/
           grep -q "form-action 'none'" index.html
           grep -q '<fieldset disabled>' index.html
+      - name: Browser smoke test for all booking buttons
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/kirienko-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/tests/booking-smoke.html >/dev/null && break; sleep 1; done
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=15000 --dump-dom http://127.0.0.1:8765/tests/booking-smoke.html > /tmp/booking-result.html
+          cat /tmp/booking-result.html
+          grep -q 'PASS 8 CTAs' /tmp/booking-result.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload public site

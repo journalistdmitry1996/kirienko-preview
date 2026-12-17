@@ -2,4 +2,3 @@
 
 
 if(['#site-footer','#cooperation','#contacts'].includes(location.hash))requestAnimationFrame(()=>document.querySelector(location.hash==='#site-footer'?'#site-footer':'#cooperation').scrollIntoView());
-document.querySelectorAll('a[href="#cooperation"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#cooperation');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}));
