@@ -19,3 +19,5 @@ Provision isolated Russian test host; use synthetic data first. Keep encrypted b
  
 ## Incidents
 Stop intake if needed, isolate affected systems, preserve evidence without spreading personal data, record scope and timing, appoint incident coordinator, evaluate notification under 152-FZ art. 21 (24h initial / 72h investigation when applicable), revoke compromised credentials, restore verified data, document remediation.
+
+Synthetic CI restore drills test encryption and restore mechanics only. They are not a substitute for a host-specific disaster recovery exercise. The backup directory must also be outside the production web root.

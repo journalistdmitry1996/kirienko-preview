@@ -1,0 +1,57 @@
+name: Encrypted backup restore drill
+on:
+  push:
+    branches: [backend-v9]
+    paths:
+      - backend/deploy/backup.sh
+      - backend/compose.yaml
+      - .github/workflows/backup-ci.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install encryption tool
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+      - name: Create encrypted backup and restore synthetic records
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d)"
+          export COMPOSE_PROJECT_NAME=akbackupci
+          cleanup() {
+            docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+            rm -f .env
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+          test ! -e .env
+          printf '%s\n' 'POSTGRES_DB=kirienko' 'POSTGRES_USER=kirienko' 'POSTGRES_PASSWORD=synthetic-backup-ci-only' 'AK_REQUESTS_ENABLED=0' >.env
+          docker compose up -d --wait db
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U kirienko -d kirienko -c "CREATE TABLE backup_probe (marker text PRIMARY KEY); INSERT INTO backup_probe VALUES ('synthetic-restore-marker');"
+          age-keygen -o "$tmp/recovery.key" 2>/dev/null
+          export AK_BACKUP_RECIPIENT="$(age-keygen -y "$tmp/recovery.key")"
+          export AK_BACKUP_DIR="$tmp/encrypted"
+          bash deploy/backup.sh
+          mapfile -t archives < <(find "$AK_BACKUP_DIR" -type f -name '*.dump.age')
+          test "${#archives[@]}" -eq 1
+          archive="${archives[0]}"
+          test "$(stat -c '%a' "$archive")" = 600
+          test "$(head -c 21 "$archive")" = 'age-encryption.org/v1'
+          docker compose exec -T db createdb -U kirienko restore_probe
+          age -d -i "$tmp/recovery.key" "$archive" | docker compose exec -T db pg_restore --exit-on-error --no-owner --no-acl -U kirienko -d restore_probe
+          result="$(docker compose exec -T db psql -At -U kirienko -d restore_probe -c "SELECT marker FROM backup_probe;")"
+          test "$result" = 'synthetic-restore-marker'
+          printf '%s\n' 'PASS: encrypted PostgreSQL backup and verified restore; no real records'

@@ -34,3 +34,6 @@ Run `python tools/build_routes.py --out /path/to/new/public` from the repository
 
 ## Real browser integration check
 CI uses a loopback-only HTTPS test server and ephemeral synthetic consent/credentials to exercise the actual Django API and PostgreSQL from Chromium, verify exactly one saved record, and delete it. Self-signed certificate trust bypass is limited to this CI fixture, never production. The fixture and its temporary generated files must not be deployed.
+
+## Backup restore verification
+The backup script writes only age-encrypted output, requires an absolute destination outside the repository, uses private file permissions and a unique filename. A separate CI workflow creates a disposable PostgreSQL instance, encrypts a synthetic dump with an ephemeral key, restores it into a separate database and verifies a marker. No production recovery key or dump enters CI. Production backup location, scheduling, key custody, rotation, deletion and recovery objectives remain to be approved.
