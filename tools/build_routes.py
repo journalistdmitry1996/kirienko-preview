@@ -19,7 +19,7 @@ PAGES = {
     "studio": ("Заказать музыкальную композицию — Андрей Кириенко", "Авторская музыка, песни, аранжировки и студийное сотрудничество."),
     "portfolio": ("Портфолио и отзывы — Андрей Кириенко", "Сценический опыт, творческие проекты и материалы для организаторов."),
 }
-ASSETS = ("ambient.mp4", "promo.mp4", "artist.jpg", "audience.jpg", "stage.jpg", "folk-weave.svg", "favicon.svg")
+ASSETS = ("ambient.mp4", "promo.mp4", "artist.jpg", "audience.jpg", "stage.jpg", "folk-weave.svg", "favicon.svg", "logo-symbol.webp")
 LEGAL = ("privacy.html", "consent.html", "cookies.html", "legal.html")
 STATIC = ("style.css", "content-data.js", "events.js", "privacy.js", "request.js", "route.js", "route.css", "film.js", "robots.txt", ".nojekyll")
 

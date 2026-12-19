@@ -148,3 +148,7 @@ button{font-family:inherit}
 
 /* Booking dialog: explicit modal display and mobile-safe scrolling. */
 .request-dialog:not([open]){display:none}.request-dialog[open]{display:block;position:fixed;inset:0;margin:auto;max-width:calc(100% - 24px);max-height:min(88vh,88dvh);overscroll-behavior:contain}.request-dialog a{text-decoration:underline;text-underline-offset:3px}.request-dialog .request-close{display:grid;place-items:center;line-height:1}.footer-contact [data-request]{margin:12px 0;align-self:flex-start}.request-dialog fieldset:disabled :is(input,select,textarea){opacity:.78}@media(max-width:480px){.request-dialog[open]{width:calc(100% - 24px);padding:18px}}
+
+/* Original artist emblem, header only. */
+.header .header-logo-symbol{display:block;width:38px;height:38px;object-fit:contain;flex:none}
+@media(max-width:720px){.header .header-logo-symbol{width:31px;height:31px}}
