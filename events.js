@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const panel=document.getElementById('showcase-events'); if(!panel)return;
+const panel=document.getElementById('showcase-events');
 const results=document.getElementById('events-results');
 const city=document.getElementById('events-city');
 const filters=document.getElementById('events-filters');
@@ -27,7 +27,7 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
 function countText(n){const mod100=n%100,mod10=n%10;return `${n} ${mod100>=11&&mod100<=14?'событий':mod10===1?'событие':mod10>=2&&mod10<=4?'события':'событий'}`}
 function render(){results.replaceChildren();const chosen=city.value;const showOld=archive.checked;const view=safeEvents.filter(e=>(chosen==='all'||e.city===chosen)&&(showOld||e.date>=today));count.textContent=view.length?countText(view.length):'Даты уточняются';if(!view.length){const block=el('div','events-empty');const symbol=el('span','events-empty-symbol','♪');symbol.setAttribute('aria-hidden','true');const copy=el('div');copy.append(el('strong',null,safeEvents.length?'В выбранном городе пока нет выступлений':'Афиша готовится к публикации'),el('p',null,'Следите за новыми датами: подтверждённые концерты будут опубликованы здесь.'));block.append(symbol,copy);results.append(block)}else view.forEach(e=>results.append(entry(e)))}
 const cities=[...new Set(safeEvents.map(e=>e.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
-if(safeEvents.length){filters.hidden=false;for(const name of cities){const opt=el('option',null,name);opt.value=name;city.append(opt)}city.addEventListener('change',render);archive.addEventListener('change',render)}
-const nearest=safeEvents.find(e=>e.date>=today&&!['cancelled','completed','postponed'].includes(e.status));if(nearest&&spotlight){spotlight.hidden=false;headline.textContent=`${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(nearest.date+'T12:00:00'))} · ${nearest.city} · ${nearest.title}`;}
-render();
+if(panel&&results&&city&&filters&&archive&&count&&safeEvents.length){filters.hidden=false;for(const name of cities){const opt=el('option',null,name);opt.value=name;city.append(opt)}city.addEventListener('change',render);archive.addEventListener('change',render)}
+const nearest=safeEvents.find(e=>e.date>=today&&!['cancelled','completed','postponed'].includes(e.status));if(nearest&&spotlight&&headline){spotlight.hidden=false;headline.textContent=`${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(nearest.date+'T12:00:00'))} · ${nearest.city} · ${nearest.title}`;}
+if(panel&&results&&city&&filters&&archive&&count)render();
 })();

@@ -24,6 +24,18 @@
      d.querySelector('.film-close').click();
    }
   }
+  await load('../');
+  const home=frame.contentWindow, homeDoc=frame.contentDocument;
+  check(!homeDoc.getElementById('showcase-events'),'home has no event panel');
+  home.__SITE_EVENTS__=[{id:'synthetic-route',date:'2099-04-12',title:'Synthetic spotlight',city:'Demo'}];
+  await new Promise((resolve,reject)=>{
+    const eventScript=homeDoc.createElement('script');
+    eventScript.src=new URL('events.js',home.location.href);
+    eventScript.onload=resolve;eventScript.onerror=reject;
+    homeDoc.head.append(eventScript);
+  });
+  check(!homeDoc.getElementById('next-live').hidden,'home spotlight without event panel');
+  check(homeDoc.getElementById('next-live-headline').textContent.includes('Synthetic spotlight'),'home spotlight text');
   await load('../studio/');
   await new Promise(resolve=>{frame.onload=resolve;frame.contentDocument.querySelector('.nav a[data-page="holiday"]').click()});
   check(frame.contentDocument.body.dataset.route==='holiday','navigation');
