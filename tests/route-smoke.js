@@ -49,8 +49,13 @@
   check(frame.contentDocument.body.dataset.route==='studio','legacy hash to studio');
   check(frame.contentWindow.location.search==='?ref=old','legacy query retained');
   check(!frame.contentWindow.location.hash,'legacy hash removed');
-  await load('../#site-footer');
-  check(frame.contentDocument.body.dataset.route==='home','footer anchor keeps home');
+  await load('../?ref=footer');
+  const footerWindow=frame.contentWindow;
+  const footerHash=new Promise(resolve=>footerWindow.addEventListener('hashchange',resolve,{once:true}));
+  footerWindow.location.hash='site-footer';
+  await footerHash;
+  check(frame.contentWindow===footerWindow && frame.contentDocument.body.dataset.route==='home','footer anchor keeps home');
+  check(footerWindow.location.hash==='#site-footer' && footerWindow.location.search==='?ref=footer','footer anchor retained');
   output.textContent='PASS 8 routes and navigation';
  }catch(e){output.textContent='FAIL '+e.message}
 })();
