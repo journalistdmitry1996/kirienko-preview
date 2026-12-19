@@ -65,6 +65,11 @@ class IntakeTests(TestCase):
             self.assertNotIn("Hidden event",s)
             self.assertNotIn("Synthetic",s)
             self.assertNotIn("Private draft",(Path(d)/"content-blocks.json").read_text())
+            snapshot=json.loads((Path(d)/"published.json").read_text())
+            self.assertEqual(snapshot["version"],1)
+            self.assertEqual([event["title"] for event in snapshot["events"]],["Public event"])
+            self.assertEqual(set(snapshot["content"]),{"public"})
+            self.assertNotIn("inquiries",snapshot)
     def test_ticket_url(self):
         for url in ("https://afisha.yandex.ru.evil.example/","https://afisha.yandex.ru@evil.example/","http://afisha.yandex.ru/"):
             e=Event(title="x",city="x",venue="x",date="2027-01-01",ticket_url=url)

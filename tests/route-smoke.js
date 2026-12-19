@@ -41,6 +41,16 @@
   check(frame.contentDocument.body.dataset.route==='holiday','navigation');
   await new Promise(resolve=>{frame.onload=resolve;frame.contentWindow.history.back()});
   check(frame.contentDocument.body.dataset.route==='studio','back');
+
+  await load('../?ref=old#studio');
+  for(let i=0;i<60 && frame.contentDocument.body.dataset.route!=='studio';i++){
+    await new Promise(resolve=>setTimeout(resolve,25));
+  }
+  check(frame.contentDocument.body.dataset.route==='studio','legacy hash to studio');
+  check(frame.contentWindow.location.search==='?ref=old','legacy query retained');
+  check(!frame.contentWindow.location.hash,'legacy hash removed');
+  await load('../#site-footer');
+  check(frame.contentDocument.body.dataset.route==='home','footer anchor keeps home');
   output.textContent='PASS 8 routes and navigation';
  }catch(e){output.textContent='FAIL '+e.message}
 })();

@@ -12,7 +12,8 @@ def atomic_write(path, text):
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
-            os.fchmod(f.fileno(),0o644)
+            if hasattr(os, "fchmod"):
+                os.fchmod(f.fileno(), 0o644)
         except BaseException:
             tmp.unlink(missing_ok=True)
             raise
@@ -35,4 +36,6 @@ class Command(BaseCommand):
         content = {b.key:{"title":b.title,"text":b.text} for b in ContentBlock.objects.filter(published=True).order_by("key")}
         atomic_write(target/"content-data.js","window.__SITE_EVENTS__ = "+json.dumps(events,ensure_ascii=True)+";\n")
         atomic_write(target/"content-blocks.json",json.dumps(content,ensure_ascii=True)+"\n")
+        snapshot = {"version": 1, "events": events, "content": content}
+        atomic_write(target / "published.json", json.dumps(snapshot, ensure_ascii=True) + "\n")
         self.stdout.write("Public snapshot exported")

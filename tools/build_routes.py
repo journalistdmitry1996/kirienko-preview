@@ -3,6 +3,7 @@ Preview only: output is noindex, and real intake stays disabled.
 """
 import argparse
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -29,7 +30,45 @@ def route(key, prefix):
 def esc(value):
     return html.escape(value, quote=True)
 
-def build(out, origin=None):
+
+def read_public_snapshot(path):
+    if path.stat().st_size > 1_000_000:
+        raise ValueError("CMS snapshot exceeds 1 MB")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or set(data) != {"version", "events", "content"} or data["version"] != 1:
+        raise ValueError("Expected a version 1 public CMS export")
+    events, content = data["events"], data["content"]
+    if not isinstance(events, list) or len(events) > 1000 or not isinstance(content, dict) or len(content) > 100:
+        raise ValueError("Invalid event or content collection")
+    fields = {"id", "title", "city", "venue", "date", "time", "status", "ticketUrl", "description"}
+    for row in events:
+        if (not isinstance(row, dict) or set(row) != fields or
+                any(not isinstance(v, str) or len(v) > 4096 for v in row.values())):
+            raise ValueError("Invalid public event record")
+    for key, row in content.items():
+        if (not re.fullmatch(r"[-a-zA-Z0-9_]{1,80}", key) or not isinstance(row, dict) or
+                set(row) != {"title", "text"} or not isinstance(row["title"], str) or
+                not isinstance(row["text"], str) or len(row["title"]) > 150 or len(row["text"]) > 6000):
+            raise ValueError("Invalid public content block")
+    return events, content
+
+def apply_public_copy(block, route_key, content):
+    if route_key not in {"about", "media", "program", "holiday", "studio", "portfolio"}:
+        return block
+    row = content.get(route_key + "-lead")
+    if not row or not row["text"].strip():
+        return block
+    short = " ".join(row["text"].split())
+    if len(short) > 360:
+        raise ValueError("Lead is longer than 360 characters: " + route_key)
+    value = esc(short)
+    block, hits = re.subn(r'(<p class="large">)[\s\S]*?(</p>)', lambda m: m[1] + value + m[2], block, count=1)
+    if not hits:
+        raise ValueError("Missing lead slot: " + route_key)
+    return block
+
+def build(out, origin=None, snapshot=None):
+    events, content = read_public_snapshot(snapshot) if snapshot else (None, {})
     if out.exists():
         raise ValueError("Output directory must not exist")
     if origin:
@@ -53,6 +92,8 @@ def build(out, origin=None):
         shutil.copyfile(ROOT / "assets" / asset, out / "assets" / asset)
     for name in STATIC:
         shutil.copyfile(ROOT / name, out / name)
+    if events is not None:
+        (out / "content-data.js").write_text("window.__SITE_EVENTS__ = " + json.dumps(events, ensure_ascii=True) + ";\n", encoding="utf-8")
     for name in LEGAL:
         doc = (ROOT / name).read_text(encoding="utf-8").replace('href="index.html', 'href="./')
         (out / name).write_text(doc, encoding="utf-8")
@@ -61,7 +102,7 @@ def build(out, origin=None):
     keys = list(PAGES)
     for i, (key, (title, desc)) in enumerate(PAGES.items()):
         prefix = "./" if key == "home" else "../"
-        block = sections[key]
+        block = apply_public_copy(sections[key], key, content)
         block = re.sub(r'class="page(?: active)? ', 'class="page active ', block, count=1)
         doc = template[:main.start(1)] + block + template[main.end(1):]
         doc = re.sub(r'<title>.*?</title>', '<title>'+esc(title)+'</title>', doc, count=1)
@@ -74,7 +115,7 @@ def build(out, origin=None):
             doc = doc.replace("</head>", '<link rel="canonical" href="'+esc(absolute)+'"/><meta property="og:url" content="'+esc(absolute)+'"/></head>', 1)
         doc = re.sub(r'href="#('+"|".join(keys)+r')"', lambda x:'href="'+route(x[1],prefix)+'"', doc)
         doc = re.sub(r'(src|href|poster)="((?:assets/|style\.css|[a-z-]+\.js|(?:privacy|consent|cookies|legal)\.html)[^"]*)"', lambda x:x[1]+'="'+prefix+x[2]+'"', doc)
-        doc = re.sub(r'<script src="[^"]*script\.js\?[^"]*"></script>', '<script src="'+prefix+'route.js?v=9.0.2"></script>', doc, count=1)
+        doc = re.sub(r'<script src="[^"]*script\.js\?[^"]*"></script>', '<script src="'+prefix+'route.js?v=9.0.3"></script>', doc, count=1)
         doc = doc.replace('</head>', '<link rel="stylesheet" href="'+prefix+'route.css?v=9.0.2"/></head>', 1)
         doc = doc.replace('<body>', '<body class="route-page" data-route="'+key+'">', 1)
         doc = doc.replace('<button aria-label="Предыдущий раздел" class="arrow-btn prev">←</button>', '<a aria-label="Предыдущий раздел" class="arrow-btn prev" data-page="'+keys[(i-1)%len(keys)]+'" href="'+route(keys[(i-1)%len(keys)],prefix)+'">←</a>')
@@ -90,5 +131,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--origin",help="Optional confirmed HTTPS canonical origin; does not enable indexing")
+    parser.add_argument("--cms-snapshot", type=Path, help="Optional published.json from export_public; never use an operator backup here")
     args = parser.parse_args()
-    build(args.out.resolve(),args.origin)
+    build(args.out.resolve(), args.origin, args.cms_snapshot)

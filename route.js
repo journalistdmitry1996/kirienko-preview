@@ -4,6 +4,23 @@
   const menu=document.querySelector('.nav'), toggle=document.querySelector('.menu-toggle');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   if(!page||!overlay||!menu||!toggle)return;
+
+  // Bridge bookmarked single-page links without treating real in-page anchors as routes.
+  function followLegacyRoute(){
+    if(document.body.dataset.route!=='home')return false;
+    const hash=location.hash.slice(1);
+    if(!/^[a-z]+$/.test(hash))return false;
+    const previous=[...menu.querySelectorAll('a[data-page]')].find(a=>a.dataset.page===hash);
+    if(!previous)return false;
+    const to=new URL(previous.href,location.href);
+    if(to.origin!==location.origin||to.pathname===location.pathname)return false;
+    to.search=location.search;
+    to.hash='';
+    location.replace(to.href);
+    return true;
+  }
+  if(followLegacyRoute())return;
+  window.addEventListener('hashchange',followLegacyRoute);
   document.body.classList.add('route-js');
   let leaving=false, timer;
   function reset(){
