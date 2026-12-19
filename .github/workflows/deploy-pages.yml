@@ -3,16 +3,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -20,47 +17,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Verify complete public build
-        run: |
-          test -s index.html
-          test -s style.css
-          test -s script.js
-          test -s events.js
-          test -s assets/promo.mp4
-          test -s assets/ambient.mp4
-          test -s assets/artist.jpg
-          test -s assets/audience.jpg
-          test -s assets/stage.jpg
-          ! grep -q 'Тестовый сайт · подготовка GitHub Pages' index.html
-      - name: Validate scripts and isolate public files
-        run: |
-          for f in *.js; do node --check "$f"; done
-          mkdir -p _public
-          cp index.html 404.html privacy.html cookies.html legal.html consent.html robots.txt .nojekyll style.css script.js film.js privacy.js events.js content-data.js request.js _public/
-          cp -r assets _public/
-          grep -q "form-action 'none'" index.html
-          grep -q '<fieldset disabled>' index.html
-          grep -q 'noindex,nofollow' index.html
-          ! grep -Eq 'demoEvents|Демонстрационный концерт|events-demo-warning' events.js index.html
-          test -s assets/favicon.svg
-      - name: Browser smoke test for all booking buttons
-        run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/kirienko-http.log 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/tests/booking-smoke.html >/dev/null && break; sleep 1; done
-          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
-          "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --mute-audio --virtual-time-budget=15000 --dump-dom http://127.0.0.1:8765/tests/booking-smoke.html > /tmp/booking-result.html
-          cat /tmp/booking-result.html
-          grep -q 'PASS 8 CTAs' /tmp/booking-result.html
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload public site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - name: Verify public preview files
+        run: python3 tests/check-preview-package.py preview-public
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: _public
+          path: preview-public
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
