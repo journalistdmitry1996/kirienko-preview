@@ -9,3 +9,12 @@
   .route-page .transition,.route-page .page{transition:none!important}
   .route-page .transition>span{animation:none}
 }
+
+/* Keep the artist's full signature intact; separate it from his name. */
+.route-page .header .brand{gap:clamp(8px,1.05vw,16px)}
+.route-page .brand-logo{display:block;flex:none;width:clamp(96px,9vw,136px);height:auto}
+.route-page .brand-name{display:block;border-inline-start:1px solid var(--line);padding-inline-start:clamp(8px,1.05vw,16px);font-size:clamp(11px,.9vw,14px);letter-spacing:.01em;line-height:1.2}
+@media(max-width:370px){
+  .route-page .header{gap:8px;padding-inline:3%}
+  .route-page .header-cta span{display:none}
+}

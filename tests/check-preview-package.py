@@ -1,7 +1,7 @@
 import pathlib, re, sys
 root=pathlib.Path(sys.argv[1])
 pages=("","about","events","media","program","holiday","studio","portfolio")
-attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp")
+attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp","logo-white.webp")
 allowed={".html",".css",".js",".txt",".mp4",".webp",".jpg",".svg",".png"}
 for p in root.rglob("*"):
     if p.is_dir():
@@ -12,7 +12,8 @@ for p in root.rglob("*"):
 for page in pages:
     content=(root/page/"index.html").read_text(encoding="utf8")
     assert "noindex,nofollow" in content and '<fieldset disabled>' in content and "form-action 'none'" in content and 'data-consent-version=""' in content, page
-    assert content.count("<h1>")==1 and "logo-symbol.webp" in content, page
+    assert content.count("<h1>")==1 and content.count("logo-white.webp")==1, page
+    assert 'class="brand-logo"' in content and 'class="brand-name"' in content and 'class="brand-mark"' not in content, page
 for file in attachments:
     assert (root/"assets"/file).stat().st_size>0,file
 assert (root/"robots.txt").is_file()
