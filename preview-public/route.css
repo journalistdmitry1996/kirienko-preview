@@ -62,3 +62,13 @@
   .route-page .header .brand-name { padding-inline-start:5px; font-size:10px; }
   .route-page .header-cta { font-size:11px; margin-left:auto; margin-right:0; }
 }
+
+/* A woven diamond echoes the braid above the footer without obscuring the arrow. */
+.route-page .section-switcher > .arrow-btn { color:var(--gold); border-color:transparent; }
+.section-switcher .arrow-btn svg { display:block; max-width:calc(100% - 4px); transition:transform .18s ease; }
+.section-switcher .arrow-btn.prev svg { transform:scaleX(-1); }
+.section-switcher .arrow-weave-mark { fill:var(--madder-light,#d16a51); }
+.route-page .section-switcher > .arrow-btn:hover { color:var(--paper); border-color:transparent; background:#d5b68b15; }
+.section-switcher .arrow-btn.next:is(:hover,:focus-visible) svg { transform:translateX(2px); }
+.section-switcher .arrow-btn.prev:is(:hover,:focus-visible) svg { transform:translateX(-2px) scaleX(-1); }
+@media (prefers-reduced-motion:reduce) { .section-switcher .arrow-btn svg {transition:none} }
