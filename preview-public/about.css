@@ -1,19 +1,18 @@
 /* Artist biography only. Typography and colors follow the existing preview. */
 .bio-shell{width:min(1200px,88%);margin-inline:auto}
-.bio-hero.page{min-height:0;background:radial-gradient(ellipse at 92% 8%,oklch(32% .042 55 / .42),transparent 63%),var(--ink)}
+.bio-hero.page{position:relative;isolation:isolate;min-height:0;background:var(--ink);overflow:hidden}
 .bio-hero:after{display:none}
-.bio-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(30px,5.2vw,90px);padding-block:clamp(56px,8vw,112px)}
+.bio-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:center;gap:clamp(24px,4vw,64px);min-height:clamp(510px,65svh,736px);padding-block:clamp(64px,8vw,118px)}
 .bio-intro .eyebrow,.bio-heading .eyebrow{letter-spacing:.17em}
 .bio-intro h1{font-size:clamp(52px,6.2vw,94px);margin:18px 0 23px;text-wrap:initial}
 .bio-intro .bio-lead{font-size:clamp(17px,1.65vw,23px);max-width:35ch;color:var(--paper);line-height:1.52}
 .bio-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .bio-actions .button,.bio-heading .button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
-.bio-portrait{margin:0}
-/* The original concert photo, framed and graded to match the dark stage palette. */
-.bio-portrait-frame{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:4 / 3;border:1px solid var(--line);background:var(--ink)}
-.bio-portrait-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:92% center;filter:saturate(.67) sepia(.13)}
-.bio-portrait-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#19100c47 0%,transparent 54%),linear-gradient(0deg,#16100e48,transparent 30%)}
-.bio-portrait figcaption{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;color:var(--gold);font-size:10px;font-weight:650;letter-spacing:.11em}
+/* Full-bleed stage with the musician at right and a readable field at left. */
+.bio-scene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bio-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:64% 39%;filter:saturate(.70) sepia(.14)}
+.bio-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,#191211ed 19%,#221512b5 39%,#1a12123d 57%,#1a121200 76%),linear-gradient(0deg,var(--ink) 0%,#19101245 20%,transparent 51%)}
+.bio-intro .button.outline{background:#17110ec2}
 .bio-story,.bio-works{position:relative;border-top:1px solid var(--line);padding-block:clamp(50px,7vw,92px)}
 .bio-story{background:oklch(21% .021 40);scroll-margin-top:20px}
 .bio-story:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
@@ -32,7 +31,11 @@
 .bio-repertoire li::marker{color:var(--gold)}
 @media(max-width:760px){
  .bio-shell{width:88%}.bio-hero-grid,.bio-works-grid{grid-template-columns:1fr;gap:24px}
- .bio-hero-grid{padding-block:44px 36px}
+ .bio-hero.page{--bio-scene-height:clamp(300px,72vw,515px)}
+ .bio-hero-grid{min-height:0;padding-block:calc(var(--bio-scene-height) - 47px) 46px}
+ .bio-scene{bottom:auto;height:var(--bio-scene-height)}
+ .bio-scene img{object-position:84% 38%}
+ .bio-scene::after{background:linear-gradient(0deg,var(--ink),#181112a6 14%,transparent 43%),linear-gradient(90deg,#19121140,transparent 70%)}
  .bio-intro h1{font-size:clamp(46px,12vw,71px);margin:14px 0 18px}
  .bio-intro .bio-lead{font-size:17px!important;margin-bottom:0}
  .bio-actions{margin-top:20px}
@@ -40,4 +43,4 @@
  .bio-chapter p{grid-column:2;font-size:16px}
  .bio-heading h2{margin-bottom:19px}
 }
-@media(max-width:365px){.bio-repertoire{grid-template-columns:1fr;gap:18px}.bio-portrait figcaption{font-size:9px}}
+@media(max-width:365px){.bio-repertoire{grid-template-columns:1fr;gap:18px}}
