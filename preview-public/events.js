@@ -8,6 +8,43 @@ const archive=document.getElementById('events-archive');
 const count=document.getElementById('events-count');
 const spotlight=document.getElementById('next-live');
 const headline=document.getElementById('next-live-headline');
+const posterDialog=document.getElementById('poster-viewer');
+const posterViewer=posterDialog&&typeof posterDialog.showModal==='function'?posterDialog:null;
+const visitor=typeof navigator==='undefined'?{}:navigator;
+const dialOnDevice=visitor.userAgentData?.mobile===true||/iPhone|Windows Phone|Android.*Mobile/i.test(visitor.userAgent||'');
+
+let posterOpener=null;
+if(posterViewer){
+ const img=posterViewer.querySelector('.poster-image'),feedback=posterViewer.querySelector('.poster-feedback');
+ img.addEventListener('load',()=>{if(posterViewer.open){img.hidden=false;feedback.hidden=true}});
+ img.addEventListener('error',()=>{if(posterViewer.open){img.hidden=true;feedback.textContent='Не удалось загрузить афишу.';feedback.hidden=false}});
+ posterViewer.querySelector('.poster-close').addEventListener('click',()=>posterViewer.close());
+ posterViewer.addEventListener('click',event=>{if(event.target===posterViewer)posterViewer.close()});
+ posterViewer.addEventListener('close',()=>{
+   img.removeAttribute('src');img.hidden=true;
+   if(posterOpener?.isConnected)posterOpener.focus({preventScroll:true});
+   posterOpener=null;
+ });
+}
+function openPoster(event,link,e){
+ if(!posterViewer||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const img=posterViewer.querySelector('.poster-image');
+ const feedback=posterViewer.querySelector('.poster-feedback');
+ const note=posterViewer.querySelector('.poster-ticket-note');
+ const phone=posterViewer.querySelector('.poster-boxoffice');
+ posterViewer.querySelector('#poster-title').textContent=e.title;
+ posterViewer.querySelector('#poster-meta').textContent=[dateLabel(e),e.time,e.city,e.venue,e.ageRating].filter(Boolean).join(' · ');
+ note.textContent=e.ticketNote;note.hidden=!e.ticketNote;
+ const boxOffice=e.ticketPhone&&e.date>=today&&['planned','on_sale'].includes(e.status)&&['offline','both'].includes(e.ticketMode);
+ phone.hidden=!boxOffice;
+ if(boxOffice)phone.replaceChildren(cashControl(e,true));else phone.replaceChildren();
+ feedback.textContent='Загружаем афишу…';feedback.hidden=false;img.hidden=true;
+ img.alt='Афиша концерта: '+e.city+', '+dateLabel(e);
+ try{posterViewer.showModal()}catch{return}
+ event.preventDefault();posterOpener=link;
+ img.src=link.href;
+}
+
 const statuses={on_sale:'Билеты в продаже',planned:'Анонс',sold_out:'Аншлаг',postponed:'Перенесён',cancelled:'Отменён',completed:'Завершён'};
 const approvedTicketHosts=new Set((Array.isArray(window.__SITE_INTICKETS_HOSTS__)?window.__SITE_INTICKETS_HOSTS__:[])
   .filter(host=>typeof host==='string'&&/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.intickets\.ru$/.test(host)));
@@ -23,6 +60,25 @@ const events=window.__SITE_EVENTS__;
 const safeEvents=(Array.isArray(events)?events:[]).slice(0,1000).map(validate).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));
 const now=new Date();const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 function el(tag,cl,text){const n=document.createElement(tag);if(cl)n.className=cl;if(text!==undefined)n.textContent=text;return n}
+function cashControl(e,inPoster=false){
+ const cls=inPoster?'button outline cash-trigger':'concert-phone cash-trigger';
+ if(dialOnDevice){
+  const link=el('a',cls,'Позвонить в кассу');link.href='tel:'+e.ticketPhone;
+  link.setAttribute('aria-label',`Позвонить в кассу: ${e.city}`);
+  return link;
+ }
+ const wrap=el('span','cash-contact');
+ const button=el('button',cls,'Показать номер кассы');button.type='button';button.setAttribute('aria-expanded','false');
+ const number=el('span','cash-number');number.setAttribute('aria-live','polite');number.hidden=true;
+ const pretty=e.ticketPhone.replace(/^(\+7)(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1 ($2) $3-$4-$5');
+ button.addEventListener('click',()=>{
+   const show=number.hidden;number.hidden=!show;number.textContent=show?pretty:'';
+   button.setAttribute('aria-expanded',String(show));button.textContent=show?'Скрыть номер кассы':'Показать номер кассы';
+ });
+ wrap.append(button,number);
+ return wrap;
+}
+
 function dateLabel(e){const d=new Date(`${e.date}T12:00:00`);return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(d)}
 function addCalendar(e){const dt=e.date.replaceAll('-','');const start=e.time?'DTSTART:'+dt+'T'+e.time.replace(':','')+'00':'DTSTART;VALUE=DATE:'+dt;
  const escape=t=>String(t).replaceAll('\\','\\\\').replace(/\r\n|\r|\n/g,'\\n').replaceAll(',','\\,').replaceAll(';','\\;');
@@ -41,8 +97,8 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  if(active&&e.ticketNote)body.append(el('p','concert-ticket-note',e.ticketNote));
  const actions=el('div','concert-actions');const calendar=el('button','concert-save','В календарь ↗');calendar.type='button';calendar.setAttribute('aria-label',`Сохранить в календарь: ${e.title}, ${dateLabel(e)}`);calendar.addEventListener('click',()=>addCalendar(e));if(e.date>=today&&!['cancelled','completed','postponed'].includes(e.status))actions.append(calendar);
  if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);actions.append(link)}
- if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode)){const phone=el('a','concert-phone','Позвонить в кассу');phone.href='tel:'+e.ticketPhone;phone.setAttribute('aria-label',`Позвонить в кассу: ${e.city}, ${e.ticketPhone}`);actions.append(phone)}
- if(e.poster){const poster=el('a','concert-poster','Смотреть афишу ↗');poster.href='../assets/'+e.poster;poster.target='_blank';poster.rel='noopener noreferrer';poster.setAttribute('aria-label',`Смотреть афишу: ${e.city}, ${dateLabel(e)} (новая вкладка)`);actions.append(poster)}
+ if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode))actions.append(cashControl(e));
+ if(e.poster){const poster=el('a','concert-poster','Смотреть афишу');poster.href='../assets/'+e.poster;poster.setAttribute('aria-label',`Смотреть афишу: ${e.city}, ${dateLabel(e)}`);if(posterViewer){poster.setAttribute('aria-haspopup','dialog');poster.addEventListener('click',event=>openPoster(event,poster,e));}actions.append(poster)}
  item.append(when,body,actions);return item}
 function countText(n){const mod100=n%100,mod10=n%10;return `${n} ${mod100>=11&&mod100<=14?'событий':mod10===1?'событие':mod10>=2&&mod10<=4?'события':'событий'}`}
 function render(){results.replaceChildren();const chosen=city.value;const showOld=archive.checked;const view=safeEvents.filter(e=>(chosen==='all'||e.city===chosen)&&(showOld||e.date>=today));count.textContent=view.length?countText(view.length):'Даты уточняются';if(!view.length){const block=el('div','events-empty');const symbol=el('span','events-empty-symbol','♪');symbol.setAttribute('aria-hidden','true');const copy=el('div');copy.append(el('strong',null,safeEvents.length?'В выбранном городе пока нет выступлений':'Афиша готовится к публикации'),el('p',null,'Следите за новыми датами: подтверждённые концерты будут опубликованы здесь.'));block.append(symbol,copy);results.append(block)}else view.forEach(e=>results.append(entry(e)))}

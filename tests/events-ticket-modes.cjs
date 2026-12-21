@@ -35,7 +35,13 @@ for(let i=0;i<3;i++) {
   assert.equal(rows[i].children[0].children[1].textContent,'марта 2027');
   assert.equal(rows[i].children[1].children[0].textContent,'Билеты продаются офлайн');
   assert(!checkout(rows[i]));
-  assert.match(rows[i].children[2].children.find(x=>x.className==='concert-phone').href,/^tel:\+7\d{10}$/);
+  const cash=rows[i].children[2].children.find(x=>x.className==='cash-contact');
+  assert.equal(cash.children[0].tag,'button');
+  assert.equal(cash.children[0].href,undefined);
+  assert.equal(cash.children[1].hidden,true);
+  cash.children[0].events.click();
+  assert.equal(cash.children[1].hidden,false);
+  assert.match(cash.children[1].textContent,/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/);
   assert.match(rows[i].children[2].children.find(x=>x.className==='concert-poster').href,/^\.\.\/assets\/kir-poster-.*\.webp$/);
 }
 assert.equal(checkout(rows[3]).href,ticket);
@@ -48,3 +54,16 @@ ids['events-city'].value='Шенкурск'; ids['events-city'].events.change();
 assert.equal(ids['events-results'].children.length,1);
 assert.match(ids['next-live-headline'].textContent,/Коноша/);
 console.log('PASS: offline, Intickets and mixed tickets; invalid URLs suppressed; city filter.');
+
+for(const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS)', 'Mozilla/5.0 (Linux; Android 15) Mobile']) {
+  const mobileIds=Object.fromEntries(selectors.map(key=>[key,new Element('div')]));
+  mobileIds['events-city'].value='all';
+  const mobile={window:{},navigator:{userAgent},document:{getElementById:key=>mobileIds[key],createElement:tag=>new Element(tag)},Intl,Date:DateFixture,URL,Blob};
+  vm.createContext(mobile);
+  for(const name of ['content-data.js','events.js']) vm.runInContext(fs.readFileSync('preview-public/'+name,'utf8'),mobile);
+  for(const row of mobileIds['events-results'].children) {
+    const tel=row.children[2].children.find(x=>x.className==='concert-phone cash-trigger');
+    assert.equal(tel.tag,'a'); assert.match(tel.href,/^tel:\+7\d{10}$/);
+  }
+}
+console.log('PASS: desktop number reveal without tel links; iPhone/Android mobile dial links.');

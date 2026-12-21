@@ -1,0 +1,25 @@
+/* Full poster under the same dark stage palette; no background image loads before the click. */
+.poster-dialog{width:min(900px,calc(100% - 36px));max-width:none;max-height:calc(100dvh - 36px);margin:auto;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--ink);color:var(--paper);overscroll-behavior:contain;box-shadow:0 24px 80px #0009}
+.poster-dialog:not([open]),.poster-dialog [hidden]{display:none!important}
+.poster-dialog::backdrop{background:#100b0bee;backdrop-filter:blur(8px)}
+.poster-frame{position:relative;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.95fr);align-items:center;gap:clamp(22px,4vw,45px);padding:clamp(18px,3vw,34px)}
+.poster-visual{display:grid;place-items:center;min-width:0;min-height:220px;background:#17100e}
+.poster-image{display:block;width:100%;height:auto;max-height:calc(100dvh - 108px);object-fit:contain}
+.poster-feedback{margin:18px;color:var(--paper)}
+.poster-copy{padding:36px 8px 16px 0}
+.poster-copy .eyebrow{margin:0 0 12px}
+.poster-copy h2{font:720 clamp(23px,3.55vw,43px)/1.07 var(--display);letter-spacing:-.033em;margin:0 0 14px}
+.poster-copy p:not(.eyebrow){color:#ddd0c4;line-height:1.52;margin:0 0 14px}
+.poster-close{position:absolute;z-index:1;top:12px;right:12px;min-width:44px;min-height:44px;cursor:pointer;background:#211712e8;color:var(--paper);border:1px solid var(--line);border-radius:50%;font:28px/1 var(--sans)}
+.poster-close:is(:hover,:focus-visible){border-color:var(--gold)}
+.poster-boxoffice{margin-top:6px}
+.poster-boxoffice .cash-trigger{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:13px;cursor:pointer;color:var(--paper)}
+.cash-contact{display:inline-flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.cash-number{color:var(--paper);white-space:nowrap;font-size:14px;font-weight:650;letter-spacing:.015em;font-variant-numeric:tabular-nums;user-select:text}
+.cash-number[hidden]{display:none}
+@media(max-width:640px){
+ .poster-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+ .poster-frame{grid-template-columns:minmax(0,1fr);gap:16px;padding:12px}
+ .poster-image{max-height:64dvh}
+ .poster-copy{padding:0 8px 8px}
+}
