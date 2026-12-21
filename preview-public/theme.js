@@ -40,7 +40,7 @@
   const colors = {dark:'#faf8f4', light:'#fdfbf8'};
   const root = document.documentElement;
   let layer, context, bank, status, frame = 0, timer = 0, last = 0;
-  let w = 0, h = 0, settled = 0, flakes = [], modal = false;
+  let w = 0, h = 0, settled = 0, visibleDepth = 0, flakes = [], modal = false;
   let cachedRect, dirty = true;
   let pointer = {x:-1000, y:-1000};
   function isSnowSeason(date) {
@@ -55,8 +55,10 @@
   }
   const radii = [19,14,10];
   const maxSettled = 18;
-  const driftDepth = () => 4 + Math.min(maxSettled, settled) * 4.8;
-  let scene, drift, targetMark, preview, face, loose, stack = [], drag = null;
+  const growthPerFlake = .6;
+  const driftDepth = () => 4 + visibleDepth * 4.8;
+  let scene, drift, targetMark, preview, trail, shadow, face, loose, stack = [], drag = null;
+  let bankBox, tracePoints=[];
   let lastPoint = null, heading = null, travel = 0, turn = 0, touchId = null;
   let gestureTimer;
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -73,10 +75,12 @@
     clearTimeout(gestureTimer);
     lastPoint=null; heading=null; travel=0; turn=0;
     if (preview) preview.setAttribute('r','0');
+    if (trail) trail.setAttribute('d','');
+    tracePoints=[];
   }
   function resetBank() {
     resetGesture();
-    loose=null; stack=[]; drag=null; touchId=null; settled=0;
+    loose=null; stack=[]; drag=null; touchId=null; settled=0;visibleDepth=0;bankBox=null;
   }
   function frameForBank() {
     const r=scene.getBoundingClientRect();
@@ -85,20 +89,29 @@
   function target(index, box=frameForBank()) {
     return {x:box.w-Math.min(95,box.w*.19),y:box.h-[29,56,75][index]};
   }
+  function paintDrift() {
+    if (!bankBox || !drift) return;
+    const {w,h}=bankBox, top=h-driftDepth();
+    attrs(drift,{d:'M0 '+(top+2)+' Q '+w*.12+' '+(top-8)+' '+w*.24+' '+top+' T '+w*.53+' '+(top-1)+' T '+w*.78+' '+(top-2)+' T '+w+' '+(top+1)+' V '+h+' H 0 Z'});
+  }
+  function paintBall(node,x,y,spin=0) {
+    attrs(node,{cx:x,cy:y});
+    node.winterGrain?.setAttribute('transform','translate('+x+' '+y+') rotate('+spin+')');
+  }
   function refreshBank() {
     if (!bank) return;
-    const box=frameForBank(), w=box.w, h=box.h;
-    const a=driftDepth();
-    const top=h-a;
+    const box=bankBox=frameForBank(), w=box.w, h=box.h;
     attrs(scene,{viewBox:'0 0 '+w+' '+h});
-    attrs(drift,{d:'M0 '+(top+2)+' Q '+w*.12+' '+(top-8)+' '+w*.24+' '+top+' T '+w*.53+' '+(top-1)+' T '+w*.78+' '+(top-2)+' T '+w+' '+(top+1)+' V '+h+' H 0 Z'});
+    paintDrift();
+    const base=target(0,box);
+    attrs(shadow,{cx:base.x,cy:base.y+18});
     bank.dataset.stage=String(stack.length);
     bank.dataset.depth=String(settled);
-    stack.forEach((ball,i)=>{const p=target(i,box);attrs(ball,{cx:p.x,cy:p.y});});
+    stack.forEach((ball,i)=>{const p=target(i,box);paintBall(ball,p.x,p.y);});
     if (loose && !drag) {
       loose.x=clamp(loose.x,loose.r+3,w-loose.r-3);
       loose.y=clamp(loose.y,loose.r+3,h-loose.r-3);
-      attrs(loose.node,{cx:loose.x,cy:loose.y});
+      paintBall(loose.node,loose.x,loose.y);
     }
     const socket=target(Math.min(stack.length,2),box);
     attrs(targetMark,{cx:socket.x,cy:socket.y,r:loose ? loose.r+3 : 0});
@@ -109,15 +122,32 @@
     if (loose || stack.length>=radii.length) return;
     const box=frameForBank(), r=radii[stack.length], node=svg('circle','winter-snowball');
     const x=clamp(p.x,r+3,box.w-r-3), y=clamp(p.y,r+3,box.h-r-3);
-    attrs(node,{cx:x,cy:y,r});
+    attrs(node,{r});
     scene.insertBefore(node,face);
-    loose={node,x,y,r};
+    const grain=svg('g','winter-grain');
+    const glint=svg('path','winter-glint');
+    attrs(glint,{d:'M '+(-r*.58)+' '+(-r*.23)+' Q '+(-r*.40)+' '+(-r*.63)+' '+(r*.14)+' '+(-r*.68)});
+    grain.append(glint);
+    for (const [gx,gy,gr] of [[.29,.30,1.1],[-.21,.41,.8],[.51,.03,.65]]) {
+      const speck=svg('circle');
+      attrs(speck,{cx:gx*r,cy:gy*r,r:gr});grain.append(speck);
+    }
+    scene.insertBefore(grain,face);node.winterGrain=grain;
+    loose={node,x,y,r};paintBall(node,x,y);
+    const burst=svg('g','winter-burst');attrs(burst,{transform:'translate('+x+' '+y+')'});
+    for(let i=0;i<8;i++){
+      const dot=svg('circle'), angle=i*Math.PI/4;
+      attrs(dot,{cx:Math.cos(angle)*(r+4),cy:Math.sin(angle)*(r+4),r:i%2?1.25:1.7});
+      burst.append(dot);
+    }
+    scene.insertBefore(burst,node);
+    setTimeout(()=>burst.remove(),560);
     status.textContent='Ком готов. Перетащите его к контуру.';
     resetGesture(); refreshBank();
   }
   function placeBall() {
     const p=target(stack.length);
-    attrs(loose.node,{cx:p.x,cy:p.y});
+    paintBall(loose.node,p.x,p.y);
     loose.node.classList.add('winter-stacked');
     stack.push(loose.node); loose=null; drag=null;
     status.textContent=stack.length===3?'Снеговик готов.':'Ком на месте. Скатайте следующий.';
@@ -144,7 +174,10 @@
     travel+=d; heading=angle; lastPoint=p;
     if (travel>290) {resetGesture();return;}
     const roll=Math.min(1,Math.abs(turn)/5.65);
-    attrs(preview,{cx:p.x,cy:p.y,r:Math.abs(turn)>1.6?3+roll*8:0});
+    tracePoints.push(p);
+    if(tracePoints.length>19) tracePoints.shift();
+    attrs(trail,{d:Math.abs(turn)>1.1 ? tracePoints.map((v,i)=>(i?'L':'M')+v.x+' '+v.y).join(' ') : ''});
+    attrs(preview,{cx:p.x,cy:p.y,r:Math.abs(turn)>1.35?3+roll*(radii[stack.length]*.79):0});
     if (travel>=42 && Math.abs(turn)>=5.65) rollAt(p);
   }
   function makeBank() {
@@ -155,13 +188,24 @@
     bank.setAttribute('role','group');
     bank.setAttribute('aria-label','Снег в подвале. Пробел скатывает ком. Enter укладывает ком.');
     scene=svg('svg','winter-scene');scene.setAttribute('aria-hidden','true');
+    const defs=svg('defs'), tone=svg('radialGradient');
+    attrs(tone,{id:'winter-ball-tone',cx:'34%',cy:'25%',r:'73%'});
+    const ice=svg('stop','winter-ice-highlight'), shade=svg('stop','winter-ice-shadow');
+    attrs(ice,{offset:'28%'});attrs(shade,{offset:'100%'});tone.append(ice,shade);defs.append(tone);
+    shadow=svg('ellipse','winter-shadow'); attrs(shadow,{rx:22,ry:3.6});
     drift=svg('path','winter-drift');
     targetMark=svg('circle','winter-socket');
+    trail=svg('path','winter-roll-trail');
     preview=svg('circle','winter-preview');
     face=svg('g','winter-face');
-    const eyes=svg('path','winter-eyes'); attrs(eyes,{d:'M-4 -2h.01 M4 -2h.01'});
+    const arms=svg('path','winter-arms');attrs(arms,{d:'M-12 25l-13-7-5 2m5-2-2-5 M12 25l14-9 5 1m-5-1 1-5'});
+    const scarf=svg('path','winter-scarf');attrs(scarf,{d:'M-10 8q10 4 20-1l1 5-3 2 4 14-5 1-4-15q-7 1-13-1z'});
+    const cap=svg('path','winter-cap');attrs(cap,{d:'M-10-6h21l-1-3-4-1v-7h-11l-2 8-3 1z'});
+    const stitch=svg('path','winter-stitch');attrs(stitch,{d:'M-7 10h2m2 1h2m2 0h2m2-1h2 M-5-12h10'});
+    const eyes=svg('path','winter-eyes'); attrs(eyes,{d:'M-4 -2h.01 M4 -2h.01 M0 24h.01 M0 31h.01 M0 42h.01'});
+    const smile=svg('path','winter-smile');attrs(smile,{d:'M-4 4q4 3 7-1'});
     const nose=svg('path','winter-nose'); attrs(nose,{d:'M0 0l8 2-8 2z'});
-    face.append(eyes,nose);scene.append(drift,targetMark,preview,face);
+    face.append(arms,scarf,cap,stitch,eyes,smile,nose);scene.append(defs,drift,shadow,targetMark,trail,preview,face);
     status=elt('span','winter-status');status.setAttribute('role','status');
     bank.append(scene,status);footer.append(bank);refreshBank();dirty=true;
     scene.addEventListener('pointerdown',event=>{
@@ -181,7 +225,7 @@
       if (drag && drag.id===event.pointerId && loose) {
         const box=frameForBank();
         const x=clamp(p.x+drag.dx,0,box.w), y=clamp(p.y+drag.dy,0,box.h);
-        attrs(loose.node,{cx:x,cy:y});
+        paintBall(loose.node,x,y,(x-loose.x)*3);
       } else if (!drag && (event.pointerType==='mouse' || event.pointerType==='pen' || touchId===event.pointerId)) trace(p);
     });
     const release=(event,commit)=>{
@@ -229,12 +273,16 @@
     context.lineWidth = f.detail ? 1 : 1.25;
     const r = f.r * .5;
     context.beginPath();
-    for (let i = 0; i < (f.detail ? 6 : 4); i++) {
-      const a = i * (f.detail ? Math.PI/3 : Math.PI/2);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI/3;
       const x = Math.cos(a), y = Math.sin(a);
-      context.moveTo(0,0);
+      const inner = f.detail ? 0 : r*.36;
+      context.moveTo(x*inner,y*inner);
       context.lineTo(x*r,y*r);
-      if (f.detail && r > 5) {
+      if (!f.detail) {
+        context.moveTo(x*inner,y*inner);
+        context.lineTo(Math.cos(a+Math.PI/3)*inner,Math.sin(a+Math.PI/3)*inner);
+      } else if (r > 5) {
         const q = r * .64, t = r * .37;
         context.moveTo(x*q,y*q);
         context.lineTo(x*t+y*t*.75,y*t-x*t*.75);
@@ -262,6 +310,11 @@
       dirty = false;
     }
     const r = cachedRect;
+    if (bank && settled > visibleDepth) {
+      const gap=settled-visibleDepth;
+      visibleDepth=gap<.012 ? settled : visibleDepth+gap*(1-Math.exp(-dt*2.8));
+      paintDrift();
+    }
     context.clearRect(0,0,w,h);
     context.lineCap = 'round';
     const light=root.dataset.theme === 'light';
@@ -286,7 +339,7 @@
       if (f.x > w+f.r) f.x=-f.r;
       const landing = r && r.bottom-driftDepth();
       if (r && oldY < landing && f.y >= landing && f.x >= r.left+12 && f.x <= r.right-12) {
-        if (settled < maxSettled) { settled++; refreshBank(); }
+        if (settled < maxSettled) { settled=Math.min(maxSettled,settled+growthPerFlake);bank.dataset.depth=String(settled); }
         flakes[i]=emit(false,true);
       } else if (f.y > h+f.r || f.y < -100) {
         flakes[i]=emit(false,!!r);

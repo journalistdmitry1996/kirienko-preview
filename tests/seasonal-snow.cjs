@@ -64,8 +64,12 @@ for(let i=0;i<=36;i++){const a=i*Math.PI/16;scene.callbacks.pointermove({pointer
 assert.ok(scene.querySelector('.winter-snowball'));
 bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,'1');
 for(const phase of ['2','3']){bank.callbacks.keydown({key:' ',preventDefault(){}});bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,phase);}
-h.steps(70);assert.ok(Number(bank.dataset.depth)>0);
-h.steps(2800);assert.equal(Number(bank.dataset.depth),18);
+for(let i=0;i<140 && Number(bank.dataset.depth)===0;i++)h.steps();
+const firstDepth=Number(bank.dataset.depth);assert.ok(firstDepth>0 && firstDepth<18);
+assert.ok(Math.abs(firstDepth/.6-Math.round(firstDepth/.6))<1e-8);
+const drift=bank.querySelector('.winter-drift'), driftBefore=drift.attributes.d;
+h.steps(3);assert.notEqual(drift.attributes.d,driftBefore);
+h.steps(8000);assert.equal(Number(bank.dataset.depth),18);
 h.theme('light');h.steps();assert.equal(h.ctx.strokeStyle,'#fdfbf8');
 h.hidden(true);assert.equal(h.frames,0);h.hidden(false);assert.equal(h.frames,1);
 h.modal(true);assert.equal(h.frames,0);h.modal(false);assert.equal(h.frames,1);
