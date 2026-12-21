@@ -18,7 +18,11 @@
     const rect = content.getBoundingClientRect();
     const viewport = document.documentElement.clientHeight;
     const isWide = matchMedia('(min-width: 721px)').matches;
-    const topGap = isWide && rect.height + 48 <= viewport ? (viewport - rect.height) / 2 : 24;
+    const header = document.querySelector('.route-page > .header');
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    const available = viewport - headerHeight;
+    const topGap = headerHeight + (isWide && rect.height + 32 <= available
+      ? (available - rect.height) / 2 : 16);
     window.scrollTo({
       top: Math.max(0, window.scrollY + rect.top - topGap),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
