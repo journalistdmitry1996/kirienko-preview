@@ -77,7 +77,7 @@ for section, count_min in (("portfolio", 1), ("media", 0)):
     page=root/section/"index.html"
     markup=ShowcaseMarkup()
     markup.feed(page.read_text(encoding="utf8"))
-    assert len(markup.clips)==(3 if section=="media" else 0)
+    assert len(markup.clips)==3, section
     assert len(markup.gallery_links)>=count_min
     assert len(markup.gallery_links)==len(markup.images)
     for tag,key,suffix,max_bytes,pattern in (
