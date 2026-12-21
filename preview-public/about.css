@@ -1,0 +1,40 @@
+/* Artist biography only. Typography and colors follow the existing preview. */
+.bio-shell{width:min(1200px,88%);margin-inline:auto}
+.bio-hero.page{min-height:0;background:radial-gradient(ellipse at 92% 8%,oklch(32% .042 55 / .42),transparent 63%),var(--ink)}
+.bio-hero:after{display:none}
+.bio-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(30px,5.2vw,90px);padding-block:clamp(56px,8vw,112px)}
+.bio-intro .eyebrow,.bio-heading .eyebrow{letter-spacing:.17em}
+.bio-intro h1{font-size:clamp(52px,6.2vw,94px);margin:18px 0 23px;text-wrap:initial}
+.bio-intro .bio-lead{font-size:clamp(17px,1.65vw,23px);max-width:35ch;color:var(--paper);line-height:1.52}
+.bio-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.bio-actions .button,.bio-heading .button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
+.bio-portrait{margin:0}
+.bio-portrait img{display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;border:1px solid var(--line)}
+.bio-portrait figcaption{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;color:var(--gold);font-size:10px;font-weight:650;letter-spacing:.11em}
+.bio-story,.bio-works{position:relative;border-top:1px solid var(--line);padding-block:clamp(50px,7vw,92px)}
+.bio-story{background:oklch(21% .021 40);scroll-margin-top:20px}
+.bio-story:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+.bio-story:before{content:"";position:absolute;left:6%;top:0;width:min(150px,35%);height:13px;opacity:.55;background:url("assets/folk-weave.svg") repeat-x center / auto 13px}
+.bio-heading h2{font-family:var(--display);font-weight:720;letter-spacing:-.045em;font-size:clamp(34px,4.6vw,58px);line-height:1.08;margin:8px 0 28px}
+.bio-chapters{border-top:1px solid var(--line)}
+.bio-chapter{display:grid;grid-template-columns:54px minmax(170px,.69fr) minmax(0,1.8fr);column-gap:clamp(16px,3vw,44px);align-items:baseline;padding:25px 0;border-bottom:1px solid var(--line)}
+.bio-number{font-size:12px;font-variant-numeric:tabular-nums;font-weight:650;color:var(--gold);letter-spacing:.12em}
+.bio-chapter h3,.bio-repertoire h3{font-family:var(--display);font-weight:690;line-height:1.2;color:var(--paper);margin:0;font-size:clamp(19px,1.8vw,26px)}
+.bio-chapter p{color:oklch(87% .024 78);margin:0;font-size:clamp(16px,1.3vw,18px);line-height:1.67;max-width:71ch}
+.bio-works{background:var(--ink)}
+.bio-works-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(25px,6vw,80px);align-items:start}
+.bio-repertoire{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line);padding-top:22px}
+.bio-repertoire h3{font-size:18px}
+.bio-repertoire ul{margin:10px 0 0;padding-inline-start:1.25em;color:oklch(87% .024 78);font-size:16px;line-height:1.65}
+.bio-repertoire li::marker{color:var(--gold)}
+@media(max-width:760px){
+ .bio-shell{width:88%}.bio-hero-grid,.bio-works-grid{grid-template-columns:1fr;gap:24px}
+ .bio-hero-grid{padding-block:44px 36px}
+ .bio-intro h1{font-size:clamp(46px,12vw,71px);margin:14px 0 18px}
+ .bio-intro .bio-lead{font-size:17px!important;margin-bottom:0}
+ .bio-actions{margin-top:20px}
+ .bio-chapter{grid-template-columns:34px minmax(0,1fr);column-gap:10px;row-gap:7px;padding:20px 0}
+ .bio-chapter p{grid-column:2;font-size:16px}
+ .bio-heading h2{margin-bottom:19px}
+}
+@media(max-width:365px){.bio-repertoire{grid-template-columns:1fr;gap:18px}.bio-portrait figcaption{font-size:9px}}
