@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Andrey Kirienko//Concert Calendar//RU
+BEGIN:VEVENT
+UID:2027-03-06-shenkursk@andreykirmusic
+DTSTAMP:20261221T000000Z
+DTSTART:20270306T130000Z
+SUMMARY:Сольный концерт «Настоящая Россия»
+LOCATION:Шенкурск\, Дворец культуры и спорта
+DESCRIPTION:В Шенкурске Андрей Кириенко сыгра
+ ет авторские пьесы на баяне и аккордине\,
+  исполнит песни о родной земле и по-своем
+ у переосмыслит знакомые мелодии. В прогр
+ амме найдется место и для лирики\, и для и
+ мпровизации.
+END:VEVENT
+END:VCALENDAR

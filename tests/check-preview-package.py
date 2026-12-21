@@ -1,4 +1,5 @@
 import pathlib, re, sys
+from event_calendar_assets import event_calendars
 root=pathlib.Path(sys.argv[1])
 pages=("","about","events","media","program","holiday","studio","portfolio")
 attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp","logo-white.webp")
@@ -10,7 +11,8 @@ for p in root.rglob("*"):
     if p.is_dir():
         assert p.name in set(pages) | {"assets"} or p==music_dir, p
         continue
-    assert not p.is_symlink() and (p.suffix in allowed or p.name==".nojekyll" or (p.parent==music_dir and p.name in (tracks | {studio_excerpt}))), p
+    calendar_asset=p.parent==root/"assets" and re.fullmatch(r"calendar-[a-z0-9-]{1,60}\.ics",p.name)
+    assert not p.is_symlink() and (calendar_asset or p.suffix in allowed or p.name==".nojekyll" or (p.parent==music_dir and p.name in (tracks | {studio_excerpt}))), p
     assert p.stat().st_size <= 100 * 1024 * 1024, p
 for page in pages:
     content=(root/page/"index.html").read_text(encoding="utf8")
@@ -104,3 +106,5 @@ print("PASS: photo gallery and testimonial clips use optimized local media")
 assert re.search(r'class="studio-wave-seek" type="range"[^>]+aria-label="[^"]+"', studio)
 assert "data-studio-wave-progress" in studio
 assert "data-film-manual" not in (root/"media"/"index.html").read_text()
+
+event_calendars(root)

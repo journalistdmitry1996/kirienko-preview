@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Andrey Kirienko//Concert Calendar//RU
+BEGIN:VEVENT
+UID:2027-03-05-bereznik@andreykirmusic
+DTSTAMP:20261221T000000Z
+DTSTART:20270305T150000Z
+SUMMARY:Сольный концерт «Настоящая Россия»
+LOCATION:Березник\, КДЦ «Березник»
+DESCRIPTION:В Березнике Андрей Кириенко покаж
+ ет\, как по-разному может звучать баян: от
+  народных мелодий в авторской обработке
+  до лирических песен. В программе также п
+ розвучит аккордина\, редкий духовой инст
+ румент.
+END:VEVENT
+END:VCALENDAR

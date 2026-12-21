@@ -51,7 +51,17 @@ for(let i=0;i<3;i++) {
   cash.children[0].events.click();
   assert.equal(cash.children[1].hidden,false);
   assert.match(cash.children[1].textContent,/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/);
-  assert(!child(child(info(rows[i]),'concert-secondary'),'concert-poster'), 'no modal support must never navigate away');
+  const secondary=child(info(rows[i]),'concert-secondary');
+  assert(!child(secondary,'concert-poster'), 'no modal support must never navigate away');
+  const calendar=child(secondary,'concert-calendar'), url=new URL(calendar.href);
+  assert.equal(url.origin,'https://calendar.google.com');
+  assert.equal(url.pathname,'/calendar/r/eventedit');
+  assert.equal(url.searchParams.get('action'),'TEMPLATE');
+  assert.equal(url.searchParams.get('stz'),'Europe/Moscow');
+  const utc=['20270304T160000Z','20270305T150000Z','20270306T130000Z'][i];
+  assert.equal(url.searchParams.get('dates'),utc+'/'+utc);
+  assert.equal(url.searchParams.get('location'),['Коноша, ДК «Коноша»','Березник, КДЦ «Березник»','Шенкурск, Дворец культуры и спорта'][i]);
+  assert.equal(calendar.rel,'noopener noreferrer');
 }
 assert.equal(checkout(rows[3]).href,ticket);
 assert.equal(checkout(rows[4]).href,ticket);
@@ -73,6 +83,11 @@ for(const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS)', 'Mozilla/5.0 (Lin
   for(const row of mobileIds['events-results'].children) {
     const tel=child(primary(row),'concert-phone');
     assert.equal(tel.tag,'a'); assert.match(tel.href,/^tel:\+7\d{10}$/);
+    const calendar=child(child(info(row),'concert-secondary'),'concert-calendar');
+    if(userAgent.includes('iPhone')){
+      assert.match(calendar.href,/^\.\.\/assets\/calendar-[a-z0-9-]+\.ics$/);
+      assert(fs.existsSync('preview-public/assets/'+calendar.href.split('/').pop()));
+    }else assert.match(calendar.href,/^https:\/\/calendar\.google\.com\//);
   }
 }
 console.log('PASS: desktop number reveal without tel links; iPhone/Android mobile dial links.');

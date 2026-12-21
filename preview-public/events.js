@@ -12,6 +12,8 @@ const posterDialog=document.getElementById('poster-viewer');
 const posterViewer=posterDialog&&typeof posterDialog.showModal==='function'?posterDialog:null;
 const visitor=typeof navigator==='undefined'?{}:navigator;
 const dialOnDevice=visitor.userAgentData?.mobile===true||/iPhone|Windows Phone|Android.*Mobile/i.test(visitor.userAgent||'');
+const appleCalendarDevice=/iPhone|iPad|iPod/i.test(visitor.userAgent||'')
+ || (visitor.platform==='MacIntel'&&visitor.maxTouchPoints>1);
 
 let posterOpener=null;
 if(posterViewer){
@@ -84,10 +86,29 @@ function cashControl(e,inPoster=false){
 }
 
 function dateLabel(e){const d=new Date(`${e.date}T12:00:00`);return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(d)}
-function addCalendar(e){const dt=e.date.replaceAll('-','');const start=e.time?'DTSTART:'+dt+'T'+e.time.replace(':','')+'00':'DTSTART;VALUE=DATE:'+dt;
- const escape=t=>String(t).replaceAll('\\','\\\\').replace(/\r\n|\r|\n/g,'\\n').replaceAll(',','\\,').replaceAll(';','\\;');
- const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Andrey Kirienko//Concert Calendar//RU','BEGIN:VEVENT',`UID:${encodeURIComponent(e.id)}@andreykirmusic`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}`,start,`SUMMARY:${escape(e.title)}`,`LOCATION:${escape([e.city,e.venue].filter(Boolean).join(', '))}`,`DESCRIPTION:${escape(e.description)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
- const blob=new Blob([text],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`concert-${e.date}.ics`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000)}
+function calendarControl(e){
+ // Published start times are Moscow time; no confirmed end time or duration.
+ const start=new Date(e.date+'T'+e.time+':00+03:00');
+ if(!e.time||!Number.isFinite(start.getTime())||start<=now||!/^[a-z0-9-]{1,60}$/.test(e.id))return null;
+ const text=appleCalendarDevice?'В Календарь Apple':'В Google Календарь';
+ const link=el('a','concert-calendar',text);
+ link.setAttribute('aria-label',text+': '+e.title+', '+e.city+', '+dateLabel(e));
+ if(appleCalendarDevice){
+  link.href='../assets/calendar-'+e.id+'.ics';
+ }else{
+  const url=new URL('https://calendar.google.com/calendar/r/eventedit');
+  const utc=start.toISOString().replace(/[-:]|\.\d{3}/g,'');
+  url.searchParams.set('action','TEMPLATE');
+  url.searchParams.set('dates',utc+'/'+utc);
+  url.searchParams.set('stz','Europe/Moscow');
+  url.searchParams.set('etz','Europe/Moscow');
+  url.searchParams.set('text',e.title);
+  url.searchParams.set('location',[e.city,e.venue].filter(Boolean).join(', '));
+  url.searchParams.set('details',e.description);
+  link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+ }
+ return link;
+}
 function entry(e){const item=el('article','concert-item');const when=el('div','concert-when');const date=new Date(e.date+'T12:00:00');
  const parts=Object.fromEntries(new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).formatToParts(date).map(part=>[part.type,part.value]));
  when.append(el('b','concert-day',String(date.getDate()).padStart(2,'0')),el('span','concert-month',parts.month+' '+parts.year));
@@ -106,7 +127,9 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  const primary=el('div','concert-actions concert-primary');
  if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);primary.append(link)}
  if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode))primary.append(cashControl(e));
- const actions=el('div','concert-actions concert-secondary');const calendar=el('button','concert-save','В календарь ↗');calendar.type='button';calendar.setAttribute('aria-label',`Сохранить в календарь: ${e.title}, ${dateLabel(e)}`);calendar.addEventListener('click',()=>addCalendar(e));if(e.date>=today&&!['cancelled','completed','postponed'].includes(e.status))actions.append(calendar);
+ const actions=el('div','concert-actions concert-secondary');
+ const calendar=active?calendarControl(e):null;
+ if(calendar)actions.append(calendar);
  if(e.poster&&posterViewer){const poster=el('button','concert-poster','Смотреть афишу');poster.type='button';poster.setAttribute('aria-label',`Смотреть афишу: ${e.city}, ${dateLabel(e)}`);poster.setAttribute('aria-haspopup','dialog');poster.addEventListener('click',()=>openPoster(poster,e));actions.append(poster)}
 
  if(primary.children.length)body.append(primary);

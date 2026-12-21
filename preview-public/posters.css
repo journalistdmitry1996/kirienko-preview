@@ -48,6 +48,7 @@
 }
 .concert-primary :is(button,a).concert-phone:hover { background:#5f242c; }
 .concert-secondary :is(button,a) { min-height:44px; background:transparent; }
+.concert-secondary a.concert-calendar { display:none; }
 html[data-theme="light"] #stage .concert-primary :is(button,a).concert-phone {
  background:var(--madder); border-color:var(--madder); color:#fff6e7;
 }
@@ -57,6 +58,7 @@ html[data-theme="light"] :is(.concert-status,.concert-when,.events-count,.concer
 }
 html[data-theme="light"] #stage .concert-info :is(.concert-venue,.concert-price) { color:var(--paper); }
 @media(max-width:760px) {
+ .concert-secondary a.concert-calendar { display:inline-flex; }
  [data-screen="events"] .page-layout { row-gap: 13px; padding-top: 22px; }
  [data-screen="events"] h1 { margin-top: 0; }
  [data-screen="events"] .showcase-events { margin-top: 12px; padding-top: 10px; }

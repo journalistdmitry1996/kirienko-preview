@@ -1,0 +1,2 @@
+# RFC 5545 requires CRLF for the published calendar files.
+preview-public/assets/calendar-*.ics -text whitespace=cr-at-eol
