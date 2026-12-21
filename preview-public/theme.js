@@ -37,6 +37,41 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 650px)');
   const fine = matchMedia('(pointer: fine)');
+  const snowKey = 'kirienko-winter-off';
+  const testSeason = typeof location !== 'undefined' &&
+    location.hostname === 'journalistdmitry1996.github.io' &&
+    new URLSearchParams(location.search).get('winter-preview') === '1';
+  let disabledByUser = false;
+  const toggles = [];
+  function readSnowPreference() {
+    try { disabledByUser=localStorage.getItem(snowKey)==='1'; } catch { /* In-memory fallback. */ }
+  }
+  function makeSwitch(kind, parent) {
+    if (!parent) return;
+    const button=elt('button','winter-toggle winter-toggle-'+kind);
+    button.type='button';
+    button.hidden=true;
+    button.setAttribute('aria-label','Зимний эффект');
+    const icon=elt('span','winter-toggle-icon','❄');icon.setAttribute('aria-hidden','true');
+    const title=elt('span','winter-toggle-text','Зимний эффект');
+    button.append(icon,title);
+    parent.append(button);toggles.push({button,title,kind});
+    button.addEventListener('click',()=>{
+      if (motion.matches) return;
+      disabledByUser=!disabledByUser;
+      try { localStorage.setItem(snowKey,disabledByUser?'1':'0'); } catch { /* In-memory fallback. */ }
+      sync();
+    });
+  }
+  function syncSwitches(inSeason) {
+    for (const {button,title,kind} of toggles) {
+      button.hidden=!inSeason;
+      button.disabled=motion.matches;
+      button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches));
+      button.title=motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
+      title.textContent=kind==='menu' && !motion.matches ? button.title : 'Зимний эффект';
+    }
+  }
   const colors = {dark:'#faf8f4', light:'#fdfbf8'};
   const root = document.documentElement;
   let layer, context, bank, status, frame = 0, timer = 0, last = 0;
@@ -44,8 +79,8 @@
   let cachedRect, dirty = true;
   let pointer = {x:-1000, y:-1000};
   function isSnowSeason(date) {
-    return (date.getMonth() === 11 && date.getDate() >= 15) ||
-           (date.getMonth() === 0 && date.getDate() <= 25);
+    return (date.getMonth() === 11 && date.getDate() >= 25) ||
+           (date.getMonth() === 0 && date.getDate() <= 12);
   }
   function elt(tag, cls, value) {
     const node = document.createElement(tag);
@@ -363,7 +398,9 @@
     clearTimeout(timer);
     if (document.hidden) { stop(); return; }
     const now=new Date();
-    if (motion.matches || !isSnowSeason(now)) {
+    const inSeason=isSnowSeason(now) || testSeason;
+    syncSwitches(inSeason);
+    if (motion.matches || !inSeason || disabledByUser) {
       stop();
       layer?.remove(); bank?.remove();
       resetBank(); layer=null; bank=null; scene=null; drift=null; preview=null; context=null; cachedRect=null; pointer={x:-1000,y:-1000};
@@ -387,6 +424,16 @@
   }
   const watch = (query, action) => query.addEventListener ? query.addEventListener('change',action) : query.addListener?.(action);
   function start() {
+    readSnowPreference();
+    makeSwitch('header',document.querySelector('.route-page > .header'));
+    makeSwitch('menu',document.querySelector('.route-page #site-section-menu'));
+    const documentPage=document.querySelector('.legal-document');
+    if (documentPage) {
+      const controls=elt('div','winter-toggle-legal-row');
+      const theme=documentPage.querySelector('.theme-toggle');
+      if (theme) theme.after(controls); else documentPage.prepend(controls);
+      makeSwitch('legal',controls);
+    }
     sync();
     if (typeof MutationObserver === 'function') {
       const observer = new MutationObserver(() => { if (layer) syncDialog(); });
@@ -395,7 +442,8 @@
   }
   document.addEventListener('DOMContentLoaded',start,{once:true});
   document.addEventListener('visibilitychange',sync);
-  window.addEventListener('pageshow',sync);
+  window.addEventListener('pageshow',event=>{if(event.persisted) readSnowPreference();sync();});
+  window.addEventListener('storage',event=>{if(event.key===snowKey||event.key===null){readSnowPreference();sync();}});
   window.addEventListener('pagehide',stop);
   window.addEventListener('resize',resize,{passive:true});
   window.addEventListener('scroll',()=>{if (bank) dirty=true;},{passive:true});

@@ -139,3 +139,21 @@ html[data-theme="light"] .route-page .header .header-cta {
 html[data-theme="light"] .route-page .header .header-cta:hover { background:#5f242c; color:#fff6e7; }
 .route-page .header .header-cta:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 @media(max-width:560px){.route-page .header .header-cta{padding:5px 6px}}
+
+/* The snow switch is presented only when winter mode is available. */
+.winter-toggle[hidden]{display:none!important}
+.winter-toggle{min-height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--gold);font:inherit;cursor:pointer}
+.winter-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.winter-toggle:disabled{opacity:.55;cursor:default}
+.winter-toggle-icon{font:21px/1 system-ui,sans-serif}
+.winter-toggle[aria-pressed="false"] .winter-toggle-icon{text-decoration:line-through}
+.winter-toggle-header{width:36px;padding:0}
+.winter-toggle-header .winter-toggle-text{display:none}
+.winter-toggle-menu{display:none}
+.winter-toggle-legal-row{display:inline-flex;vertical-align:top;margin-inline-start:8px}
+@media(min-width:1391px){.route-page .header:has(.winter-toggle-header:not([hidden])) .header-cta{margin-right:0}}
+@media(max-width:1390px){
+  .route-page .winter-toggle-header{display:none}
+  .route-page .winter-toggle-menu{display:inline-flex;align-self:flex-start;margin-top:10px}
+}
+.winter-toggle-legal-row:has(.winter-toggle[hidden]){display:none}

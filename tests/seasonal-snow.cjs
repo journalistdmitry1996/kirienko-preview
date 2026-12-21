@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const src=readFileSync(require('node:path').join(__dirname,'..','preview-public','theme.js'),'utf8').split('\n\n(() => {').at(-1);
 const js='(() => {'+src;
-function harness({m=11,d=21,reduced=false,mobile=false,withFooter=true}={}) {
+function harness({m=11,d=26,reduced=false,mobile=false,withFooter=true}={}) {
   let now = new Date(2026,m,d,12), frameCount=0, currentId=0, time=0, timerCount=0;
   class FakeDate extends Date {constructor(...p){super(...(p.length?p:[now]));}}
   const media={}, docEvents={}, winEvents={}, animations=new Map(), points=[];
@@ -44,12 +44,12 @@ function harness({m=11,d=21,reduced=false,mobile=false,withFooter=true}={}) {
     pointer:(x,y)=>winEvents.pointermove({pointerType:'mouse',pointerId:1,clientX:x,clientY:y}),
     hidden(v){document.hidden=v;docEvents.visibilitychange();},
     modal(v){modalOpen=v;observer();},
-    date(m,d){now=new Date(2026,m,d,12);winEvents.pageshow();},
+    date(m,d){now=new Date(2026,m,d,12);winEvents.pageshow({persisted:false});},
     reduce(v){media['(prefers-reduced-motion: reduce)'].matches=v;media['(prefers-reduced-motion: reduce)'].change();},
     theme(v){root.dataset.theme=v;}
   }
 }
-for(const [m,d,yes] of [[11,14,false],[11,15,true],[11,31,true],[0,1,true],[0,25,true],[0,26,false]]) {
+for(const [m,d,yes] of [[11,24,false],[11,25,true],[11,31,true],[0,1,true],[0,12,true],[0,13,false]]) {
   const h=harness({m,d});assert.equal(!!h.canvas(),yes);assert.equal(h.frames,yes?1:0);
 }
 const h=harness();
@@ -74,7 +74,7 @@ h.theme('light');h.steps();assert.equal(h.ctx.strokeStyle,'#fdfbf8');
 h.hidden(true);assert.equal(h.frames,0);h.hidden(false);assert.equal(h.frames,1);
 h.modal(true);assert.equal(h.frames,0);h.modal(false);assert.equal(h.frames,1);
 h.reduce(true);assert.equal(h.frames,0);assert.equal(h.canvas(),undefined);assert.equal(h.bank(),undefined);
-h.reduce(false);assert.equal(h.frames,1);h.date(0,26);assert.equal(h.frames,0);
+h.reduce(false);assert.equal(h.frames,1);h.date(0,13);assert.equal(h.frames,0);
 const noFooter=harness({withFooter:false});assert.ok(noFooter.canvas());assert.equal(noFooter.bank(),undefined);
 const mob=harness({mobile:true});mob.steps();assert.equal(mob.points.length,13);
 const mild=harness();mild.steps();assert.equal(mild.points.length,25);
