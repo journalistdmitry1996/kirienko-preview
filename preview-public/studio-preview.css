@@ -94,3 +94,24 @@
   .studio-sample-wave { height: 24px; }
   .studio-sample-scrubber { margin: 10px auto 11px; }
 }
+
+/* The services are editorial content; the project button is the action. */
+[data-screen="studio"] .studio-offerings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  gap: 12px clamp(14px, 2vw, 26px);
+  margin: 22px 0 20px;
+  padding: 0;
+}
+.studio-offerings li { padding: 9px 0 2px; border-top: 1px solid var(--line); min-width: 0; }
+.studio-offerings strong {
+  display: block; color: var(--paper); font-family: var(--display, var(--sans));
+  font-size: clamp(18px, 1.55vw, 23px); line-height: 1.18; letter-spacing: -.018em; font-weight: 700;
+}
+.studio-offerings span {
+  display: block; margin-top: 5px; color: #d0c8ba; font: 400 14px/1.4 var(--sans);
+}
+@media (max-width: 460px) {
+  [data-screen="studio"] .studio-offerings { grid-template-columns: 1fr; gap: 9px; margin: 17px 0 19px; }
+}
