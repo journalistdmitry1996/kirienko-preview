@@ -1,0 +1,40 @@
+/* Fit the opening screen in the viewport without scaling down the site. */
+body[data-route="home"] .hero.active {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  min-height: calc(100svh - 147px);
+}
+body[data-route="home"] .hero-content {
+  align-self: center;
+  min-width: 0;
+  margin: 0 8%;
+  padding: clamp(22px, 4svh, 54px) 0 10px;
+}
+body[data-route="home"] .hero h1 {
+  font-size: clamp(43px, min(8.6vw, 12svh), 124px);
+  margin: clamp(8px, 1.6svh, 18px) 0 clamp(10px, 1.8svh, 20px);
+}
+body[data-route="home"] .hero-lead { margin: 0; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.45; }
+body[data-route="home"] .hero-content .actions { margin-top: clamp(10px, 2svh, 22px); gap: 8px 12px; }
+body[data-route="home"] .hero-content .actions .button { min-height: 44px; padding-block: 8px; font-size: 13px; }
+body[data-route="home"] .next-live { margin-top: clamp(9px, 1.6svh, 16px); padding: 7px 12px; gap: 2px 11px; }
+body[data-route="home"] .hero-note { margin-top: 16px; }
+body[data-route="home"] .hero-utility {
+  display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+  gap: 6px clamp(12px, 2vw, 26px); min-width: 0; margin: 0 8%;
+  padding-block: 5px clamp(10px, 1.8svh, 19px);
+}
+body[data-route="home"] :is(.motion-toggle,.home-promo) { position: relative; inset: auto; margin: 0; }
+body[data-route="home"] .home-promo .promo-trigger { min-height: 44px; gap: 9px; }
+body[data-route="home"] .home-promo .play-mini { width: 44px; height: 44px; }
+@media (max-height: 790px) {
+  body[data-route="home"] .hero-note { display: none; }
+  body[data-route="home"] .hero-content .eyebrow:before { height: 11px; margin-bottom: 6px; }
+}
+@media (max-width: 760px) {
+  body[data-route="home"] .hero.active { min-height: calc(100svh - 136px); }
+  body[data-route="home"] .hero-content { margin-inline: 6%; padding-top: clamp(16px, 3svh, 31px); }
+  body[data-route="home"] .hero h1 { font-size: clamp(40px, min(12vw, 9.5svh), 80px); }
+  body[data-route="home"] .hero-utility { justify-content: space-between; margin-inline: 6%; }
+  body[data-route="home"] .motion-toggle { padding-inline: 4px; }
+}
