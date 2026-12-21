@@ -13,15 +13,17 @@ function harness({m=11,d=21,reduced=false,mobile=false,withFooter=true}={}) {
     tag, parent, children:[], dataset:{}, callbacks:{}, attributes:{}, clientWidth:100, clientHeight:200,
     append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n);}},
     remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);},
-    setAttribute(k,v){this.attributes[k]=v;}, addEventListener(k,f){this.callbacks[k]=f;},
+    insertBefore(n,ref){n.parent=this;this.children.splice(this.children.indexOf(ref),0,n);},
+    classList:{add(){}}, setPointerCapture(){},
+    setAttribute(k,v){this.attributes[k]=v;if(k==='class')this.className=v;}, addEventListener(k,f){this.callbacks[k]=f;},
     querySelector(s){return this.children.flatMap(n=>[n,n.querySelector(s)]).find(n=>n&&'.'+n.className===s);},
-    getBoundingClientRect(){return {left:5,right:95,top:66,bottom:132,width:90};},
+    getBoundingClientRect(){return {left:5,right:95,top:66,bottom:166,width:350,height:100};},
     getContext(){return ctx;}
   });
   const body=make('body'),footer=make('footer',body),root=make('html'),dialog=make('dialog');
   body.append(footer,dialog);
   const document={hidden:false,body,documentElement:root,
-    createElement:make,addEventListener:(k,v)=>docEvents[k]=v,
+    createElement:make,createElementNS:(_ns,tag)=>make(tag),addEventListener:(k,v)=>docEvents[k]=v,
     querySelector(s){if(s==='.site-footer')return withFooter?footer:null;if(s==='dialog[open]')return modalOpen?dialog:null;},
     querySelectorAll(s){return s==='dialog'?[dialog]:[];}
   };
@@ -36,10 +38,10 @@ function harness({m=11,d=21,reduced=false,mobile=false,withFooter=true}={}) {
   });
   docEvents.DOMContentLoaded();
   return {
-    canvas:()=>body.querySelector('.seasonal-snow'), bank:()=>footer.querySelector('.winter-bank'), ctx, points,
+    canvas:()=>body.querySelector('.seasonal-snow'), bank:()=>footer.querySelector('.winter-edge'), ctx, points,
     steps(n=1){for(let i=0;i<n;i++){assert.equal(animations.size,1);const [id,fn]=animations.entries().next().value;animations.delete(id);fn(time+=34);frameCount++;}},
     get frames(){return animations.size;},
-    pointer:(x,y)=>winEvents.pointermove({pointerType:'mouse',clientX:x,clientY:y}),
+    pointer:(x,y)=>winEvents.pointermove({pointerType:'mouse',pointerId:1,clientX:x,clientY:y}),
     hidden(v){document.hidden=v;docEvents.visibilitychange();},
     modal(v){modalOpen=v;observer();},
     date(m,d){now=new Date(2026,m,d,12);winEvents.pageshow();},
@@ -53,11 +55,16 @@ for(const [m,d,yes] of [[11,14,false],[11,15,true],[11,31,true],[0,1,true],[0,25
 const h=harness();
 assert.equal(h.canvas().attributes['aria-hidden'],'true');
 assert.equal(h.canvas().width,150);
-const bank=h.bank(), opts=bank.querySelector('.winter-bank-button');
-assert.equal(opts.type,'button');
+const bank=h.bank(), scene=bank.querySelector('.winter-scene');
 assert.equal(bank.dataset.stage,'0');
-for(const phase of ['1','2','3','0']){opts.callbacks.click();assert.equal(bank.dataset.stage,phase);}
-h.steps(18);assert.equal(bank.dataset.depth,'4');
+for(let i=0;i<14;i++)scene.callbacks.pointermove({pointerType:'mouse',pointerId:1,clientX:30+i*5,clientY:105});
+assert.equal(scene.querySelector('.winter-snowball'),undefined);
+scene.callbacks.pointerleave();
+for(let i=0;i<=36;i++){const a=i*Math.PI/16;scene.callbacks.pointermove({pointerType:'mouse',pointerId:1,clientX:115+19*Math.cos(a),clientY:111+19*Math.sin(a)});}
+assert.ok(scene.querySelector('.winter-snowball'));
+bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,'1');
+for(const phase of ['2','3']){bank.callbacks.keydown({key:' ',preventDefault(){}});bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,phase);}
+h.steps(70);assert.ok(Number(bank.dataset.depth)>0);
 h.theme('light');h.steps();assert.equal(h.ctx.strokeStyle,'#8b5e6a');
 h.hidden(true);assert.equal(h.frames,0);h.hidden(false);assert.equal(h.frames,1);
 h.modal(true);assert.equal(h.frames,0);h.modal(false);assert.equal(h.frames,1);
@@ -67,4 +74,4 @@ const noFooter=harness({withFooter:false});assert.ok(noFooter.canvas());assert.e
 const mob=harness({mobile:true});mob.steps();assert.equal(mob.points.length,13);
 const mild=harness();mild.steps();assert.equal(mild.points.length,25);
 const pushed=harness();pushed.pointer(20,100);pushed.steps();assert.ok(pushed.points[0][0]>mild.points[0][0]);
-console.log('PASS: December/January boundaries, desktop and mobile particles, footer scope, pointer repulsion, drift buildup, 3 snowman steps and reset, colors, reduced motion and visibility/modal pause');
+console.log('PASS: December/January boundaries, desktop and mobile particles, footer scope, pointer repulsion, drift buildup, circle detection and three snowman steps, colors, reduced motion and visibility/modal pause');

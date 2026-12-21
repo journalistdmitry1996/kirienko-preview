@@ -37,12 +37,10 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 650px)');
   const fine = matchMedia('(pointer: fine)');
-  const labels = ['Скатать первый снежный ком', 'Добавить второй снежный ком', 'Поставить голову снеговику', 'Слепить нового снеговика'];
-  const feedback = ['', 'Первый ком готов. Добавьте второй.', 'Два кома готовы. Нужна голова.', 'Снеговик готов!'];
   const colors = {dark:'#fff0d7', light:'#8b5e6a'};
   const root = document.documentElement;
-  let layer, context, bank, label, status, frame = 0, timer = 0, last = 0;
-  let w = 0, h = 0, stage = 0, settled = 0, flakes = [], modal = false;
+  let layer, context, bank, status, frame = 0, timer = 0, last = 0;
+  let w = 0, h = 0, settled = 0, flakes = [], modal = false;
   let cachedRect, dirty = true;
   let pointer = {x:-1000, y:-1000};
   function isSnowSeason(date) {
@@ -55,33 +53,152 @@
     if (value) node.textContent = value;
     return node;
   }
+  const radii = [19,14,10];
+  let scene, drift, targetMark, preview, face, loose, stack = [], drag = null;
+  let lastPoint = null, heading = null, travel = 0, turn = 0, touchId = null;
+  let gestureTimer;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+  function svg(tag, cls) {
+    const e = document.createElementNS(svgNS,tag);
+    if (cls) e.setAttribute('class',cls);
+    return e;
+  }
+  function attrs(e, values) {
+    for (const [k,v] of Object.entries(values)) e.setAttribute(k,String(v));
+  }
+  function resetGesture() {
+    clearTimeout(gestureTimer);
+    lastPoint=null; heading=null; travel=0; turn=0;
+    if (preview) preview.setAttribute('r','0');
+  }
+  function resetBank() {
+    resetGesture();
+    loose=null; stack=[]; drag=null; touchId=null; settled=0;
+  }
+  function frameForBank() {
+    const r=scene.getBoundingClientRect();
+    return {w:r.width||1,h:r.height||1};
+  }
+  function target(index, box=frameForBank()) {
+    return {x:box.w-Math.min(95,box.w*.19),y:box.h-[29,56,75][index]};
+  }
   function refreshBank() {
     if (!bank) return;
-    bank.dataset.stage = String(stage);
-    bank.dataset.depth = String(Math.min(4, Math.floor(settled / 2)));
-    label.textContent = labels[stage];
+    const box=frameForBank(), w=box.w, h=box.h;
+    const a=4+Math.min(8,settled)*1.35;
+    const top=h-a;
+    attrs(scene,{viewBox:'0 0 '+w+' '+h});
+    attrs(drift,{d:'M0 '+(top+2)+' Q '+w*.12+' '+(top-8)+' '+w*.24+' '+top+' T '+w*.53+' '+(top-1)+' T '+w*.78+' '+(top-2)+' T '+w+' '+(top+1)+' V '+h+' H 0 Z'});
+    bank.dataset.stage=String(stack.length);
+    bank.dataset.depth=String(settled);
+    stack.forEach((ball,i)=>{const p=target(i,box);attrs(ball,{cx:p.x,cy:p.y});});
+    if (loose && !drag) {
+      loose.x=clamp(loose.x,loose.r+3,w-loose.r-3);
+      loose.y=clamp(loose.y,loose.r+3,h-loose.r-3);
+      attrs(loose.node,{cx:loose.x,cy:loose.y});
+    }
+    const socket=target(Math.min(stack.length,2),box);
+    attrs(targetMark,{cx:socket.x,cy:socket.y,r:loose ? loose.r+3 : 0});
+    const p=target(2,box);
+    face.setAttribute('transform','translate('+p.x+' '+p.y+')');
+  }
+  function rollAt(p) {
+    if (loose || stack.length>=radii.length) return;
+    const box=frameForBank(), r=radii[stack.length], node=svg('circle','winter-snowball');
+    const x=clamp(p.x,r+3,box.w-r-3), y=clamp(p.y,r+3,box.h-r-3);
+    attrs(node,{cx:x,cy:y,r});
+    scene.insertBefore(node,face);
+    loose={node,x,y,r};
+    status.textContent='Ком готов. Перетащите его к контуру.';
+    resetGesture(); refreshBank();
+  }
+  function placeBall() {
+    const p=target(stack.length);
+    attrs(loose.node,{cx:p.x,cy:p.y});
+    loose.node.classList.add('winter-stacked');
+    stack.push(loose.node); loose=null; drag=null;
+    status.textContent=stack.length===3?'Снеговик готов.':'Ком на месте. Скатайте следующий.';
+    refreshBank();
+  }
+  function point(event) {
+    const r=scene.getBoundingClientRect();
+    return {x:event.clientX-r.left,y:event.clientY-r.top};
+  }
+  function trace(p) {
+    if (loose || stack.length>=radii.length) return;
+    clearTimeout(gestureTimer);
+    gestureTimer=setTimeout(resetGesture,620);
+    if (!lastPoint) {lastPoint=p; return;}
+    const dx=p.x-lastPoint.x, dy=p.y-lastPoint.y, d=Math.hypot(dx,dy);
+    if (d<3) return;
+    if (d>55) {resetGesture();lastPoint=p;return;}
+    const angle=Math.atan2(dy,dx);
+    if (heading!==null) {
+      const delta=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading));
+      if (Math.abs(delta)>1.8) {travel=0;turn=0;}
+      else turn+=delta;
+    }
+    travel+=d; heading=angle; lastPoint=p;
+    if (travel>290) {resetGesture();return;}
+    const roll=Math.min(1,Math.abs(turn)/5.65);
+    attrs(preview,{cx:p.x,cy:p.y,r:Math.abs(turn)>1.6?3+roll*8:0});
+    if (travel>=42 && Math.abs(turn)>=5.65) rollAt(p);
   }
   function makeBank() {
-    const footer = document.querySelector('.site-footer');
+    const footer=document.querySelector('.site-footer');
     if (!footer || bank) return;
-    bank = elt('div', 'winter-bank');
-    const button = elt('button','winter-bank-button');
-    button.type = 'button';
-    const scene = elt('span', 'winter-scene');
-    scene.setAttribute('aria-hidden','true');
-    scene.append(elt('span','winter-drift'), elt('span','winter-ball winter-ball-base'), elt('span','winter-ball winter-ball-middle'), elt('span','winter-ball winter-ball-head'));
-    label = elt('span','winter-label');
-    status = elt('span','winter-status');
-    status.setAttribute('role','status');
-    button.append(scene,label);
-    bank.append(button,status);
-    footer.append(bank);
-    refreshBank();
-    dirty = true;
-    button.addEventListener('click', () => {
-      stage = (stage + 1) % labels.length;
-      refreshBank();
-      status.textContent = stage ? feedback[stage] : 'Можно начать заново.';
+    bank=elt('div','winter-edge');
+    bank.tabIndex=0;
+    bank.setAttribute('role','group');
+    bank.setAttribute('aria-label','Снег в подвале. Пробел скатывает ком. Enter укладывает ком.');
+    scene=svg('svg','winter-scene');scene.setAttribute('aria-hidden','true');
+    drift=svg('path','winter-drift');
+    targetMark=svg('circle','winter-socket');
+    preview=svg('circle','winter-preview');
+    face=svg('g','winter-face');
+    const eyes=svg('path','winter-eyes'); attrs(eyes,{d:'M-4 -2h.01 M4 -2h.01'});
+    const nose=svg('path','winter-nose'); attrs(nose,{d:'M0 0l8 2-8 2z'});
+    face.append(eyes,nose);scene.append(drift,targetMark,preview,face);
+    status=elt('span','winter-status');status.setAttribute('role','status');
+    bank.append(scene,status);footer.append(bank);refreshBank();dirty=true;
+    scene.addEventListener('pointerdown',event=>{
+      if (event.button!==0) return;
+      const p=point(event);
+      if (loose && event.target===loose.node) {
+        event.preventDefault();
+        drag={id:event.pointerId,dx:loose.x-p.x,dy:loose.y-p.y};
+        scene.setPointerCapture(event.pointerId);
+      } else if (event.pointerType==='touch' && !loose) {
+        touchId=event.pointerId;resetGesture();lastPoint=p;
+        scene.setPointerCapture(event.pointerId);
+      }
+    });
+    scene.addEventListener('pointermove',event=>{
+      const p=point(event);
+      if (drag && drag.id===event.pointerId && loose) {
+        const box=frameForBank();
+        const x=clamp(p.x+drag.dx,0,box.w), y=clamp(p.y+drag.dy,0,box.h);
+        attrs(loose.node,{cx:x,cy:y});
+      } else if (!drag && (event.pointerType==='mouse' || event.pointerType==='pen' || touchId===event.pointerId)) trace(p);
+    });
+    const release=(event,commit)=>{
+      if (drag && drag.id===event.pointerId && loose) {
+        const p=point(event), to=target(stack.length);
+        const fits=Math.hypot(p.x+drag.dx-to.x,p.y+drag.dy-to.y)<Math.max(24,loose.r+7);
+        drag=null;
+        if (commit && fits) placeBall(); else refreshBank();
+      }
+      if (touchId===event.pointerId) {touchId=null;resetGesture();}
+    };
+    scene.addEventListener('pointerup',e=>release(e,true));
+    scene.addEventListener('pointercancel',e=>release(e,false));
+    scene.addEventListener('lostpointercapture',e=>release(e,false));
+    scene.addEventListener('pointerleave',()=>{if (!drag && touchId===null) resetGesture();});
+    bank.addEventListener('keydown',e=>{
+      if (e.key===' ' && !loose && stack.length<3) {
+        e.preventDefault();const b=frameForBank();rollAt({x:b.w*.36,y:b.h*.63});
+      } else if (e.key==='Enter' && loose) {e.preventDefault();placeBall();}
     });
   }
   function emit(initial = false, aim = false) {
@@ -100,7 +217,7 @@
     layer.height = Math.round(h * density);
     context.setTransform(layer.width / w,0,0,layer.height / h,0,0);
     flakes = Array.from({length:narrow.matches ? 13 : 25}, () => emit(true));
-    dirty = true;
+    refreshBank(); dirty = true;
   }
   function draw(f) {
     context.save();
@@ -188,7 +305,7 @@
     if (motion.matches || !isSnowSeason(now)) {
       stop();
       layer?.remove(); bank?.remove();
-      layer=null; bank=null; context=null; cachedRect=null; pointer={x:-1000,y:-1000};
+      resetBank(); layer=null; bank=null; scene=null; drift=null; preview=null; context=null; cachedRect=null; pointer={x:-1000,y:-1000};
     } else {
       if (!layer) {
         const canvas=elt('canvas','seasonal-snow');
