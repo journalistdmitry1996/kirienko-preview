@@ -17,19 +17,21 @@ for page in pages:
     assert content.count("<h1>")==1 and content.count("logo-white.webp")==2, page
     assert 'class="brand-logo"' in content and 'class="brand-name"' in content and 'class="brand-mark"' not in content, page
     assert content.count('class="footer-brand-logo"')==1 and 'class="footer-brand-name"' in content, page
+    assert 'Размещено для примера. Не является документом.' in content and 'terms.html' in content, page
 for file in attachments:
     assert (root/"assets"/file).stat().st_size>0,file
 assert (root/"robots.txt").is_file()
 assert re.search(r"Disallow:\s*/", (root/"robots.txt").read_text())
 assert re.search(r'href="/kirienko-preview/"', (root/"404.html").read_text(encoding="utf8"))
-for path in ["privacy.html","cookies.html","legal.html","consent.html"]:
+for path in ["privacy.html","cookies.html","legal.html","consent.html","terms.html"]:
     content=(root/path).read_text(encoding="utf8")
     assert "noindex,nofollow" in content and "form-action 'none'" in content, path
+    assert "Размещено для примера. Не является документом." in content, path
 for size in (16, 32, 48):
     icon = (root / "assets" / f"favicon-andrey-{size}.png").read_bytes()
     assert icon[:8] == bytes.fromhex("89504e470d0a1a0a") and icon[12:16] == b"IHDR"
     assert int.from_bytes(icon[16:20], "big") == int.from_bytes(icon[20:24], "big") == size
-for path in [*(root / page / "index.html" for page in pages), *(root / p for p in ("404.html", "privacy.html", "cookies.html", "legal.html", "consent.html"))]:
+for path in [*(root / page / "index.html" for page in pages), *(root / p for p in ("404.html", "privacy.html", "cookies.html", "legal.html", "consent.html", "terms.html"))]:
     html = path.read_text(encoding="utf8")
     relative = "/kirienko-preview/assets/" if path.name == "404.html" else ("../assets/" if path.parent != root else "./assets/")
     for size in (16, 32, 48):
