@@ -138,9 +138,86 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  if(e.description)body.append(el('p','concert-description',e.description));
  item.append(when,body);return item}
 function countText(n){const mod100=n%100,mod10=n%10;return `${n} ${mod100>=11&&mod100<=14?'событий':mod10===1?'событие':mod10>=2&&mod10<=4?'события':'событий'}`}
-function render(){results.replaceChildren();const chosen=city.value;const showOld=archive.checked;const view=safeEvents.filter(e=>(chosen==='all'||e.city===chosen)&&(showOld||e.date>=today));count.textContent=view.length?countText(view.length):'Даты уточняются';if(!view.length){const block=el('div','events-empty');const symbol=el('span','events-empty-symbol','♪');symbol.setAttribute('aria-hidden','true');const copy=el('div');copy.append(el('strong',null,safeEvents.length?'В выбранном городе пока нет выступлений':'Афиша готовится к публикации'),el('p',null,'Следите за новыми датами: подтверждённые концерты будут опубликованы здесь.'));block.append(symbol,copy);results.append(block)}else view.forEach(e=>results.append(entry(e)))}
-const cities=[...new Set(safeEvents.map(e=>e.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
-if(panel&&results&&city&&filters&&archive&&count&&safeEvents.length){filters.hidden=false;for(const name of cities){const opt=el('option',null,name);opt.value=name;city.append(opt)}city.addEventListener('change',render);archive.addEventListener('change',render)}
+const currentEvents=()=>safeEvents.filter(e=>archive.checked||e.date>=today);
+let chosenCity='';
+function render(){
+ results.replaceChildren();
+ const view=currentEvents().filter(e=>!chosenCity||e.city===chosenCity);
+ count.textContent=view.length?countText(view.length):'Даты уточняются';
+ if(!view.length){
+  const block=el('div','events-empty'),symbol=el('span','events-empty-symbol','♪'),copy=el('div');
+  symbol.setAttribute('aria-hidden','true');
+  copy.append(el('strong',null,safeEvents.length?'В выбранном городе пока нет выступлений':'Афиша готовится к публикации'),el('p',null,'Следите за новыми датами: подтверждённые концерты будут опубликованы здесь.'));
+  block.append(symbol,copy);results.append(block);
+ }else view.forEach(e=>results.append(entry(e)));
+}
+function initCityFilter(){
+ const menu=document.getElementById('events-city-menu'),list=document.getElementById('events-city-options'),empty=document.getElementById('events-city-empty');
+ if(!menu||!list||!empty)return;
+ const normalize=text=>text.toLocaleLowerCase('ru').replace(/\u0451/g,'е').replace(/\s+/g,'');
+ const cities=()=>[...new Set(currentEvents().map(e=>e.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+ let choices=[],options=[],active=-1;
+ function close(){
+  menu.hidden=true;city.setAttribute('aria-expanded','false');city.removeAttribute('aria-activedescendant');
+  city.value=chosenCity;
+ }
+ function choose(value){
+  chosenCity=value;close();render();
+ }
+ function mark(next,scroll=false){
+  active=next;
+  options.forEach((option,i)=>option.setAttribute('aria-selected',String(next===i||(next<0&&choices[i]===chosenCity))));
+  if(next<0)city.removeAttribute('aria-activedescendant');
+  else{
+   const option=options[next];
+   city.setAttribute('aria-activedescendant',option.id);
+   if(scroll)option.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+ }
+ function show(query=''){
+  const q=normalize(query);
+  choices=q?cities().filter(name=>normalize(name).includes(q)):['',...cities()];
+  options=choices.map((name,i)=>{
+   const option=el('div','events-city-option',name||'Все города');
+   option.id='events-city-option-'+i;option.setAttribute('role','option');
+   option.addEventListener('mousedown',event=>event.preventDefault());
+   option.addEventListener('click',()=>choose(name));
+   return option;
+  });
+  list.replaceChildren(...options);
+  menu.hidden=false;city.setAttribute('aria-expanded','true');
+  empty.textContent=choices.length?'':'Город не найден';
+  mark(-1);
+ }
+ city.addEventListener('focus',()=>{show();if(city.value)city.select()});
+ city.addEventListener('click',()=>{
+  if(menu.hidden)show();
+  if(chosenCity&&city.value===chosenCity)city.select();
+ });
+ city.addEventListener('blur',close);
+ city.addEventListener('input',()=>{
+  if(!city.value&&chosenCity){chosenCity='';render()}
+  show(city.value);
+ });
+ city.addEventListener('keydown',event=>{
+  if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close();return}
+  if(['ArrowDown','ArrowUp'].includes(event.key)){
+   event.preventDefault();
+   if(menu.hidden)show();
+   if(!choices.length)return;
+   const next=event.key==='ArrowDown'?Math.min(active+1,choices.length-1):(active<0?choices.length-1:Math.max(active-1,0));
+   mark(next,true);
+  }else if(event.key==='Enter'&&!menu.hidden&&choices.length){
+   event.preventDefault();choose(choices[active<0?0:active]);
+  }
+ });
+ archive.addEventListener('change',()=>{
+  if(chosenCity&&!cities().includes(chosenCity))chosenCity='';
+  close();render();
+ });
+}
+if(panel&&results&&city&&filters&&archive&&count&&safeEvents.length){filters.hidden=false;initCityFilter()}
 const nearest=safeEvents.find(e=>e.date>=today&&!['cancelled','completed','postponed'].includes(e.status));if(nearest&&spotlight&&headline){spotlight.hidden=false;headline.textContent=`${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(nearest.date+'T12:00:00'))} · ${nearest.city} · ${nearest.title}`;}
 if(panel&&results&&city&&filters&&archive&&count)render();
 })();

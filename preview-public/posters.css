@@ -66,3 +66,31 @@ html[data-theme="light"] #stage .concert-info :is(.concert-venue,.concert-price)
  [data-screen="events"] .concert-item { padding-top:10px; }
  [data-screen="events"] .concert-info :is(.concert-venue,.concert-price) { font-size:13px!important; line-height:1.4; }
 }
+
+/* The city field is both the dropdown and the place to type a city. */
+.events-city-control {position:relative;flex:0 0 auto;width:128px;max-width:100%;min-width:0;}
+.events-city-control::after {
+ content:"";position:absolute;inset:17px 10px auto auto;width:7px;height:7px;
+ border-inline-end:1px solid currentColor;border-block-end:1px solid currentColor;
+ transform:rotate(45deg);pointer-events:none;
+}
+.events-city-control input,.events-city-menu {
+ background:var(--concert-surface);border:1px solid var(--concert-border);color:var(--paper);
+}
+.events-city-control input {width:100%;min-height:44px;padding:8px 24px 8px 12px;font:inherit;}
+.events-city-control input::placeholder {color:var(--paper);opacity:1;}
+.events-city-control input:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
+.events-city-menu {
+ position:absolute;inset:calc(100% + 3px) auto auto 0;z-index:6;
+ width:min(210px,calc(100vw - 76px));max-height:min(15rem,40vh);overflow:auto;
+ box-shadow:0 5px 16px #0004;overscroll-behavior:contain;
+}
+.events-city-menu[hidden],#events-city-empty:empty {display:none;}
+.events-city-option,#events-city-empty {display:flex;align-items:center;min-height:44px;padding:8px 12px;}
+.events-city-option {cursor:pointer;}
+.events-city-option:hover,.events-city-option[aria-selected="true"] {
+ background:color-mix(in srgb,var(--gold) 17%,var(--concert-surface));color:var(--paper);
+}
+html[data-theme="light"] .events-city-control :is(input,.events-city-menu) {border-color:var(--gold);}
+
+@media(max-width:760px) { .events-city-control input {font-size:16px;} }

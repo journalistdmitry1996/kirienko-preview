@@ -3,18 +3,19 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 
 class Element {
-  constructor(tag){this.tag=tag;this.children=[];this.value='';this.checked=false;this.events={};this.textContent='';}
+  constructor(tag){this.tag=tag;this.children=[];this.value='';this.checked=false;this.events={};this.attrs={};this.textContent='';}
   append(...items){this.children.push(...items)}
-  replaceChildren(){this.children=[]}
+  replaceChildren(...items){this.children=items}
   addEventListener(event,fn){this.events[event]=fn}
-  setAttribute(){}
+  setAttribute(name,value){this.attrs[name]=value}
+  removeAttribute(name){delete this.attrs[name]}
+  scrollIntoView(){}
 }
 class DateFixture extends Date {
   constructor(...args){super(...(args.length?args:['2026-12-21T12:00:00Z']))}
 }
-const selectors=['showcase-events','events-results','events-city','events-filters','events-archive','events-count','next-live','next-live-headline'];
+const selectors=['showcase-events','events-results','events-city','events-city-menu','events-city-options','events-city-empty','events-filters','events-archive','events-count','next-live','next-live-headline'];
 const ids=Object.fromEntries(selectors.map(key=>[key,new Element('div')]));
-ids['events-city'].value='all';
 const ctx={window:{},document:{getElementById:key=>ids[key],createElement:tag=>new Element(tag)},Intl,Date:DateFixture,URL,Blob};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('preview-public/content-data.js','utf8'),ctx);
@@ -25,6 +26,7 @@ ctx.window.__SITE_EVENTS__.push(
   { id:'test-online', title:'Онлайн',city:'Тест',date:'2027-04-01',status:'on_sale',ticketMode:'online',ticketUrl:ticket },
   { id:'test-both', title:'Оба канала',city:'Тест',date:'2027-04-02',status:'on_sale',ticketMode:'both',ticketUrl:ticket,ticketNote:'Пример: касса' },
   { id:'test-offline-with-url',title:'Только офлайн',city:'Тест',date:'2027-04-03',status:'on_sale',ticketMode:'offline',ticketUrl:ticket },
+  { id:'test-archive',title:'Архив',city:'Озёрск',date:'2026-11-01',status:'completed',ticketMode:'offline'},
   { id:'test-unverified',title:'Непроверенная ссылка',city:'Тест',date:'2027-04-04',status:'on_sale',ticketMode:'both',ticketUrl:'https://unlisted.intickets.ru/seance/123456/' }
 );
 vm.runInContext(fs.readFileSync('preview-public/events.js','utf8'),ctx);
@@ -69,8 +71,33 @@ assert.equal(rows[4].children[1].children[0].textContent,'Билеты онла�
 assert.equal(child(info(rows[4]),'concert-ticket-note').textContent,'Пример: касса');
 assert(!checkout(rows[5]));
 assert(!checkout(rows[6]));
-ids['events-city'].value='Шенкурск'; ids['events-city'].events.change();
+const cityField=ids['events-city'], options=()=>ids['events-city-options'].children;
+function query(text){cityField.value=text;cityField.events.input();}
+function key(key){cityField.events.keydown({key,preventDefault(){}});}
+query('БЕ р');
+assert.deepEqual(options().map(x=>x.textContent),['Березник']);
+key('ArrowDown');key('Enter');
+assert.equal(cityField.value,'Березник');
 assert.equal(ids['events-results'].children.length,1);
+query('куда');
+assert.equal(options().length,0);
+assert.equal(ids['events-city-empty'].textContent,'Город не найден');
+key('Escape');
+assert.equal(cityField.value,'Березник');
+query('');
+assert.equal(ids['events-results'].children.length,7);
+assert.equal(options()[0].textContent,'Все города');
+query('озер');
+assert.equal(options().length,0);
+ids['events-archive'].checked=true;ids['events-archive'].events.change();
+query('озер');
+assert.equal(options()[0].textContent,'Озёрск');
+options()[0].events.click();
+assert.equal(cityField.value,'Озёрск');
+assert.equal(ids['events-results'].children.length,1);
+ids['events-archive'].checked=false;ids['events-archive'].events.change();
+assert.equal(cityField.value,'');
+assert.equal(ids['events-results'].children.length,7);
 assert.match(ids['next-live-headline'].textContent,/Коноша/);
 console.log('PASS: offline, Intickets and mixed tickets; invalid URLs suppressed; city filter.');
 
