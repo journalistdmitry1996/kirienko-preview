@@ -103,3 +103,21 @@
 .route-page .site-footer .social-links > .social-icon {
   width:min(44px,100%); height:auto; aspect-ratio:1;
 }
+
+/* Platform colors apply to the marks, not the footer controls. */
+.route-page .site-footer .social-icon--vk svg { background:#0077ff; color:#fff; border-radius:6px; padding:3px; }
+.route-page .site-footer .social-icon--vkmusic svg { color:#47a4ff; }
+.route-page .site-footer .social-icon--youtube rect { fill:#ff0033; stroke:none; }
+.route-page .site-footer .social-icon--youtube path { fill:#fff; }
+.route-page .site-footer .social-icon--instagram :is(rect,circle[fill="none"]) { stroke:url(#footer-ig-gradient); }
+.route-page .site-footer .social-icon--instagram circle:not([fill="none"]) { fill:#f75a64; }
+.route-page .site-footer .social-icon--tiktok svg { color:#fff; }
+.route-page .site-footer .social-icon--tiktok path { filter:drop-shadow(-1px -.5px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55); }
+.route-page .site-footer .social-icon--telegram svg { border-radius:50%; padding:3px; color:#fff; background:linear-gradient(#2aabee,#229ed9); }
+@supports (mask-image:url("assets/max-mark-white.png")) {
+  .route-page .site-footer .social-icon--max img { display:none; }
+  .route-page .site-footer .social-icon--max::before {
+    content:""; width:22px; height:22px; background:linear-gradient(145deg,#00bfff,#471aff 57%,#9500ff);
+    mask:url("assets/max-mark-white.png") center / contain no-repeat;
+  }
+}
