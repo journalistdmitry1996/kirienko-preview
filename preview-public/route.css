@@ -64,7 +64,9 @@
 }
 
 /* A woven diamond echoes the braid above the footer without obscuring the arrow. */
-.route-page .section-switcher > .arrow-btn { color:var(--gold); border-color:transparent; }
+.route-page .section-switcher > :is(.arrow-btn,.menu-toggle) { color:var(--gold); }
+.route-page .section-switcher > .arrow-btn { border-color:transparent; }
+.route-page .section-switcher > .menu-toggle:hover { color:var(--paper); }
 .section-switcher .arrow-btn svg { display:block; max-width:calc(100% - 4px); transition:transform .18s ease; }
 .section-switcher .arrow-btn.prev svg { transform:scaleX(-1); }
 .section-switcher .arrow-weave-mark { fill:var(--madder-light,#d16a51); }
