@@ -13,7 +13,9 @@
 .poster-close{position:absolute;z-index:1;top:12px;right:12px;min-width:44px;min-height:44px;cursor:pointer;background:#211712e8;color:var(--paper);border:1px solid var(--line);border-radius:50%;font:28px/1 var(--sans)}
 .poster-close:is(:hover,:focus-visible){border-color:var(--gold)}
 .poster-boxoffice{margin-top:6px}
-.poster-boxoffice .cash-trigger{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:13px;cursor:pointer;color:var(--paper)}
+.poster-boxoffice .cash-trigger{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--gold);background:#211611;color:var(--paper);font:650 13px/1.2 var(--sans);cursor:pointer}
+.poster-boxoffice .cash-trigger:is(:hover,[aria-expanded="true"]){background:#38251b}
+.poster-boxoffice .cash-trigger:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .cash-contact{display:inline-flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
 .cash-number{color:var(--paper);white-space:nowrap;font-size:14px;font-weight:650;letter-spacing:.015em;font-variant-numeric:tabular-nums;user-select:text}
 .cash-number[hidden]{display:none}
