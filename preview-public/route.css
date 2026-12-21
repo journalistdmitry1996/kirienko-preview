@@ -89,12 +89,17 @@
   .route-page .request-dialog .request-direct-mobile { display:inline-flex; }
 }
 
-/* Seven social links: four above a centered row of three. */
+/* Separate publishing channels from messaging apps. */
+.route-page .site-footer .social-group { min-width:0; margin-top:16px; }
+.route-page .site-footer .social-group + .social-group { margin-top:15px; }
+.route-page .site-footer .social-heading { margin:0 0 8px; color:var(--paper); font:600 12px/1.4 var(--sans); }
 .route-page .site-footer .social-links {
-  display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); justify-items:center;
-  width:min(100%,228px); gap:10px 0;
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  width:min(100%,256px); gap:clamp(5px,.8vw,9px); margin-top:0;
+}
+.route-page .site-footer .social-group-messengers .social-links {
+  grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,97px);
 }
 .route-page .site-footer .social-links > .social-icon {
-  grid-column:span 2; width:min(48px,calc(100% - 4px)); height:auto; aspect-ratio:1;
+  width:min(44px,100%); height:auto; aspect-ratio:1;
 }
-.route-page .site-footer .social-links > .social-icon:nth-child(5) { grid-column:2 / span 2; }
