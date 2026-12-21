@@ -9,7 +9,10 @@
 .bio-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .bio-actions .button,.bio-heading .button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;white-space:normal}
 .bio-portrait{margin:0}
-.bio-portrait img{display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;border:1px solid var(--line)}
+/* The original concert photo, framed and graded to match the dark stage palette. */
+.bio-portrait-frame{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:4 / 3;border:1px solid var(--line);background:var(--ink)}
+.bio-portrait-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:92% center;filter:saturate(.67) sepia(.13)}
+.bio-portrait-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#19100c47 0%,transparent 54%),linear-gradient(0deg,#16100e48,transparent 30%)}
 .bio-portrait figcaption{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;color:var(--gold);font-size:10px;font-weight:650;letter-spacing:.11em}
 .bio-story,.bio-works{position:relative;border-top:1px solid var(--line);padding-block:clamp(50px,7vw,92px)}
 .bio-story{background:oklch(21% .021 40);scroll-margin-top:20px}
