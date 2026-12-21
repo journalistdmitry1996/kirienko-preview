@@ -12,7 +12,7 @@
 .holiday-format-copy .holiday-format-index{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.16em;margin-bottom:10px}
 .holiday-format-copy .holiday-format-lead{color:var(--paper);font-size:clamp(17px,1.65vw,23px);font-weight:650;line-height:1.35;margin-bottom:12px}
 .holiday-format h2{font-family:var(--display,var(--sans));font-size:clamp(35px,5.4vw,68px);line-height:1.02;letter-spacing:-.045em;margin:0 0 12px;text-wrap:balance}
-.holiday-format-photo{margin:0;overflow:hidden;background:#2b1b14;border:1px solid var(--line)}
-.holiday-format-photo img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.holiday-format-photo{margin:0;justify-self:center;width:min(100%,470px,92svh);overflow:hidden;background:#2b1b14;border:1px solid var(--line)}
+.holiday-format-photo img{display:block;width:100%;height:auto;object-fit:contain}
 .holiday-format-contact{text-align:center;padding:38px 16px;border-block-start:1px solid var(--line);background:#211713}
 @media(max-width:720px){.holiday-format-inner{width:88%;grid-template-columns:minmax(0,1fr);gap:20px}.holiday-format:nth-child(even) .holiday-format-photo{grid-column:auto;grid-row:auto}.holiday-format-copy{max-width:none}.holiday-format{scroll-margin-top:66px}}
