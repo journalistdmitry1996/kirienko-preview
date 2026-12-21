@@ -42,8 +42,7 @@ for(let i=0;i<3;i++) {
   assert.match(summary.textContent,new RegExp(['Конош','Березник','Шенкурск'][i]));
   const note=rows[i].children[1].children.find(x=>x.className==='concert-ticket-note');
   const price=child(info(rows[i]),'concert-price');
-  assert.match(price.textContent,new RegExp(['500','600','600'][i]+' ₽'));
-  assert.match(price.textContent,/350 ₽/);
+  assert.equal(price.textContent,'Билеты в кассе: '+['500','600','600'][i]+' ₽,\u00a0детский — 350 ₽.');
   assert.match(note.textContent,/Для ветеранов, участников и семей участников СВО вход бесплатный\./);
   const cash=child(primary(rows[i]),'cash-contact');
   assert.equal(cash.children[0].tag,'button');
