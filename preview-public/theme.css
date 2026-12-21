@@ -76,3 +76,24 @@ html[data-theme="light"] .studio-list span{color:var(--light-muted)}
 html[data-theme="light"] :is(.portfolio-card,.contact-art,.legal-card){--paper:#fff5e5;--gold:#ebc98f;color:var(--paper)}
 html[data-theme="light"] .home-promo .promo-trigger:hover .play-mini{color:#fff5e5}
 html[data-theme="light"] .site-footer .social-icon--tiktok svg{filter:drop-shadow(0 0 .7px #2a1720)}
+
+/* Seasonal decoration sits above the scenery, below navigation and dialogs. */
+.seasonal-snow{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;user-select:none;color:#fff4da}
+.seasonal-snow span{position:absolute;top:-1.5em;left:var(--snow-x);font:400 var(--snow-size)/1 Arial,sans-serif;opacity:var(--snow-alpha);animation:kir-snow-fall var(--snow-time) var(--snow-delay) linear infinite}
+html[data-theme="light"] .seasonal-snow{color:#79535e}
+body:has(dialog[open]) .seasonal-snow,.seasonal-snow[hidden]{display:none}
+@keyframes kir-snow-fall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--snow-drift),calc(100vh + 3em),0) rotate(135deg)}}
+@media(max-width:650px){.seasonal-snow span:nth-child(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.seasonal-snow{display:none}}
+.seasonal-snow span:nth-child(1){--snow-x:5%;--snow-size:13px;--snow-alpha:0.36;--snow-time:19s;--snow-delay:-4s;--snow-drift:27px}
+.seasonal-snow span:nth-child(2){--snow-x:12%;--snow-size:9px;--snow-alpha:0.3;--snow-time:24s;--snow-delay:-16s;--snow-drift:-17px}
+.seasonal-snow span:nth-child(3){--snow-x:20%;--snow-size:15px;--snow-alpha:0.44;--snow-time:21s;--snow-delay:-9s;--snow-drift:30px}
+.seasonal-snow span:nth-child(4){--snow-x:30%;--snow-size:11px;--snow-alpha:0.33;--snow-time:28s;--snow-delay:-17s;--snow-drift:-25px}
+.seasonal-snow span:nth-child(5){--snow-x:42%;--snow-size:9px;--snow-alpha:0.28;--snow-time:22s;--snow-delay:-14s;--snow-drift:18px}
+.seasonal-snow span:nth-child(6){--snow-x:58%;--snow-size:12px;--snow-alpha:0.31;--snow-time:23s;--snow-delay:-8s;--snow-drift:-20px}
+.seasonal-snow span:nth-child(7){--snow-x:77%;--snow-size:11px;--snow-alpha:0.36;--snow-time:24s;--snow-delay:-17s;--snow-drift:23px}
+.seasonal-snow span:nth-child(8){--snow-x:69%;--snow-size:15px;--snow-alpha:0.4;--snow-time:27s;--snow-delay:-5s;--snow-drift:31px}
+.seasonal-snow span:nth-child(9){--snow-x:85%;--snow-size:10px;--snow-alpha:0.32;--snow-time:19s;--snow-delay:-13s;--snow-drift:-24px}
+.seasonal-snow span:nth-child(10){--snow-x:91%;--snow-size:14px;--snow-alpha:0.41;--snow-time:25s;--snow-delay:-15s;--snow-drift:-30px}
+.seasonal-snow span:nth-child(11){--snow-x:95%;--snow-size:9px;--snow-alpha:0.31;--snow-time:21s;--snow-delay:-10s;--snow-drift:-18px}
+.seasonal-snow span:nth-child(12){--snow-x:3%;--snow-size:16px;--snow-alpha:0.4;--snow-time:26s;--snow-delay:-20s;--snow-drift:25px}
