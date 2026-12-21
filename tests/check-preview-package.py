@@ -12,8 +12,9 @@ for p in root.rglob("*"):
 for page in pages:
     content=(root/page/"index.html").read_text(encoding="utf8")
     assert "noindex,nofollow" in content and '<fieldset disabled>' in content and "form-action 'none'" in content and 'data-consent-version=""' in content, page
-    assert content.count("<h1>")==1 and content.count("logo-white.webp")==1, page
+    assert content.count("<h1>")==1 and content.count("logo-white.webp")==2, page
     assert 'class="brand-logo"' in content and 'class="brand-name"' in content and 'class="brand-mark"' not in content, page
+    assert content.count('class="footer-brand-logo"')==1 and 'class="footer-brand-name"' in content, page
 for file in attachments:
     assert (root/"assets"/file).stat().st_size>0,file
 assert (root/"robots.txt").is_file()

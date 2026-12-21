@@ -18,3 +18,14 @@
   .route-page .header{gap:8px;padding-inline:3%}
   .route-page .header-cta span{display:none}
 }
+
+/* Repeat the full signature in the section navigation without crowding the arrows. */
+.route-page .section-controls .footer-brand{justify-self:start;gap:10px;letter-spacing:.01em}
+.route-page .footer-brand-logo{display:block;width:94px;height:auto;flex:none}
+.route-page .footer-brand-name{border-inline-start:1px solid var(--line);padding-inline-start:10px;font-size:11px;white-space:nowrap}
+@media(max-width:660px){
+  .route-page .section-controls{height:72px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .route-page .section-controls .footer-brand{flex-direction:column;align-items:flex-start;gap:4px}
+  .route-page .footer-brand-logo{width:clamp(62px,21vw,84px)}
+  .route-page .footer-brand-name{border:0;padding:0;font-size:9px}
+}
