@@ -73,7 +73,7 @@
 .section-switcher .arrow-btn.prev:is(:hover,:focus-visible) svg { transform:translateX(-2px) scaleX(-1); }
 @media (prefers-reduced-motion:reduce) { .section-switcher .arrow-btn svg {transition:none} }
 
-/* Secondary actions use warm gold; existing madder primary actions are unchanged. */
+/* Warm gold secondary actions with dark wine lettering. */
 .route-page { --action-gold:#d5b68b; --action-gold-hover:#e4c99e; --action-wine:#401c27; }
 .route-page :is(.button.outline,.header-cta) {
   background:var(--action-gold); color:var(--action-wine);
@@ -88,3 +88,14 @@
 .route-page .header-cta { padding:6px 10px; }
 .route-page .header-cta span { color:inherit; }
 @media(max-width:480px){.route-page .header-cta{padding:5px 6px}}
+
+/* Keep the red fills; use a lighter gold label for readable contrast. */
+.route-page .button.gold { color:#f1d49d; }
+.route-page .button.gold:hover { color:#ffe4ad; }
+
+/* The footer request is a plain link, not a filled call-to-action. */
+.route-page .site-footer .footer-request-link {
+  display:block; width:fit-content; margin-block:12px 8px; color:var(--paper);
+}
+.route-page .site-footer .footer-request-link:hover { text-decoration:underline; text-underline-offset:.2em; }
+.route-page .site-footer .footer-request-link:focus-visible { outline:2px solid var(--paper); outline-offset:3px; }
