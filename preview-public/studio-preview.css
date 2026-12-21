@@ -115,3 +115,20 @@
 @media (max-width: 460px) {
   [data-screen="studio"] .studio-offerings { grid-template-columns: 1fr; gap: 9px; margin: 17px 0 19px; }
 }
+
+/* Keep the listening example ahead of the service list in reading and tab order. */
+@media (min-width: 761px) {
+  [data-screen="studio"] .page-layout { row-gap: 0; align-content: center; }
+  [data-screen="studio"] .page-index { grid-column: 1; grid-row: 1 / span 2; }
+  [data-screen="studio"] .studio-lead { grid-column: 2; grid-row: 1; }
+  [data-screen="studio"] .studio-services { grid-column: 2; grid-row: 2; }
+  [data-screen="studio"] .studio-sample { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 760px) {
+  [data-screen="studio"] .studio-offerings { margin-top: 0; }
+}
+html[data-theme="light"] .studio-offerings span { color: var(--light-muted); }
+html[data-theme="light"] .studio-sample-kicker { color: var(--gold); }
+html[data-theme="light"] .studio-sample-duration,
+html[data-theme="light"] .studio-sample-error { color: var(--paper); }
+html[data-theme="light"] .studio-sample .studio-wave-base { opacity: .8; }

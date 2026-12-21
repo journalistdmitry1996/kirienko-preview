@@ -111,7 +111,6 @@
     opener = link;
     dialog.querySelector('#request-kind').value = kind;
     dialog.querySelector('#request-title').textContent = titles[kind];
-    document.querySelectorAll('.ambient-video').forEach(video => video.pause());
     dialog.showModal();
     dialog.scrollTop = 0;
     dialog.querySelector('.request-close').focus({preventScroll:true});
@@ -128,7 +127,5 @@
     reset();
     opener?.focus({preventScroll:true});
     opener = null;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.querySelectorAll('.page.active .ambient-video:not([data-paused])').forEach(video => video.play().catch(()=>{}));
   });
 })();

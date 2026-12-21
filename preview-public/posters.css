@@ -39,3 +39,28 @@
 
 .concert-info .concert-description{max-width:60ch;font-size:13px;line-height:1.55;margin-top:8px;color:var(--paper)}
 .concert-info .concert-ticket-note{max-width:60ch;margin-top:9px;line-height:1.5}
+
+.concert-info .concert-venue, .concert-info .concert-price { color: var(--paper); }
+.concert-info .concert-price { font-weight: 650; }
+.concert-primary, .concert-secondary { margin-top: 9px; }
+.concert-primary :is(button,a).concert-phone {
+ min-height:44px; background:var(--madder); border-color:var(--madder-light); color:#fff6e7;
+}
+.concert-primary :is(button,a).concert-phone:hover { background:#5f242c; }
+.concert-secondary :is(button,a) { min-height:44px; background:transparent; }
+html[data-theme="light"] #stage .concert-primary :is(button,a).concert-phone {
+ background:var(--madder); border-color:var(--madder); color:#fff6e7;
+}
+html[data-theme="light"] #stage .concert-primary :is(button,a).concert-phone:hover { background:#5f242c; }
+html[data-theme="light"] :is(.concert-status,.concert-when,.events-count,.concert-info .concert-description,.concert-info .concert-ticket-note) {
+ color:var(--light-muted); opacity:1;
+}
+html[data-theme="light"] #stage .concert-info :is(.concert-venue,.concert-price) { color:var(--paper); }
+@media(max-width:760px) {
+ [data-screen="events"] .page-layout { row-gap: 13px; padding-top: 22px; }
+ [data-screen="events"] h1 { margin-top: 0; }
+ [data-screen="events"] .showcase-events { margin-top: 12px; padding-top: 10px; }
+ [data-screen="events"] .events-filters { gap: 0 9px; margin: 5px 0 2px; }
+ [data-screen="events"] .concert-item { padding-top:10px; }
+ [data-screen="events"] .concert-info :is(.concert-venue,.concert-price) { font-size:13px!important; line-height:1.4; }
+}

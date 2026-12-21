@@ -154,3 +154,16 @@
   from { transform:translate3d(var(--kir-menu-direction),0,0); opacity:0; }
   to { transform:translate3d(0,0,0); opacity:1; }
 }
+
+.site-footer .footer-documents summary {
+  display:list-item;width:fit-content;min-height:44px;align-content:center;
+  color:var(--paper);cursor:pointer;
+}
+.site-footer .footer-documents summary:focus-visible {outline:2px solid var(--gold);outline-offset:3px;}
+.site-footer .footer-documents[open] > a {margin-inline-start:1em;}
+.route-page .request-contact {
+  padding:12px 16px;margin:12px 0;border-inline-start:3px solid var(--gold);
+  background:color-mix(in srgb,var(--gold) 8%,transparent);overflow-wrap:anywhere;
+}
+.route-page .request-contact p {margin:0 0 6px;}
+.route-page .request-contact-email {display:block;width:fit-content;margin-top:5px;text-underline-offset:.18em;}

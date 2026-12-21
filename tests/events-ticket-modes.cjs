@@ -29,7 +29,10 @@ ctx.window.__SITE_EVENTS__.push(
 );
 vm.runInContext(fs.readFileSync('preview-public/events.js','utf8'),ctx);
 const rows=ids['events-results'].children;
-const checkout=row=>row.children[2].children.find(x=>x.className==='concert-ticket');
+const child=(parent,name)=>parent.children.find(x=>(x.className||'').split(' ').includes(name));
+const info=row=>child(row,'concert-info');
+const primary=row=>child(info(row),'concert-primary');
+const checkout=row=>primary(row)&&child(primary(row),'concert-ticket');
 assert.equal(rows.length,7);
 for(let i=0;i<3;i++) {
   assert.equal(rows[i].children[0].children[1].textContent,'марта 2027');
@@ -38,21 +41,23 @@ for(let i=0;i<3;i++) {
   const summary=rows[i].children[1].children.find(x=>x.className==='concert-description');
   assert.match(summary.textContent,new RegExp(['Конош','Березник','Шенкурск'][i]));
   const note=rows[i].children[1].children.find(x=>x.className==='concert-ticket-note');
-  assert.match(note.textContent,new RegExp(['500','600','600'][i]+' ₽'));
-  assert.match(note.textContent,/350 ₽.*Для ветеранов, участников и семей участников СВО вход бесплатный\./);
-  const cash=rows[i].children[2].children.find(x=>x.className==='cash-contact');
+  const price=child(info(rows[i]),'concert-price');
+  assert.match(price.textContent,new RegExp(['500','600','600'][i]+' ₽'));
+  assert.match(price.textContent,/350 ₽/);
+  assert.match(note.textContent,/Для ветеранов, участников и семей участников СВО вход бесплатный\./);
+  const cash=child(primary(rows[i]),'cash-contact');
   assert.equal(cash.children[0].tag,'button');
   assert.equal(cash.children[0].href,undefined);
   assert.equal(cash.children[1].hidden,true);
   cash.children[0].events.click();
   assert.equal(cash.children[1].hidden,false);
   assert.match(cash.children[1].textContent,/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/);
-  assert(!rows[i].children[2].children.some(x=>x.className==='concert-poster'), 'no modal support must never navigate away');
+  assert(!child(child(info(rows[i]),'concert-secondary'),'concert-poster'), 'no modal support must never navigate away');
 }
 assert.equal(checkout(rows[3]).href,ticket);
 assert.equal(checkout(rows[4]).href,ticket);
 assert.equal(rows[4].children[1].children[0].textContent,'Билеты онлайн и офлайн');
-assert.equal(rows[4].children[1].children[3].textContent,'Пример: касса');
+assert.equal(child(info(rows[4]),'concert-ticket-note').textContent,'Пример: касса');
 assert(!checkout(rows[5]));
 assert(!checkout(rows[6]));
 ids['events-city'].value='Шенкурск'; ids['events-city'].events.change();
@@ -67,7 +72,7 @@ for(const userAgent of ['Mozilla/5.0 (iPhone; CPU iPhone OS)', 'Mozilla/5.0 (Lin
   vm.createContext(mobile);
   for(const name of ['content-data.js','events.js']) vm.runInContext(fs.readFileSync('preview-public/'+name,'utf8'),mobile);
   for(const row of mobileIds['events-results'].children) {
-    const tel=row.children[2].children.find(x=>x.className==='concert-phone cash-trigger');
+    const tel=child(primary(row),'concert-phone');
     assert.equal(tel.tag,'a'); assert.match(tel.href,/^tel:\+7\d{10}$/);
   }
 }

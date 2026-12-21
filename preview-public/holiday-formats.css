@@ -16,3 +16,8 @@
 .holiday-format-photo img{display:block;width:100%;height:auto;object-fit:contain}
 .holiday-format-contact{text-align:center;padding:38px 16px;border-block-start:1px solid var(--line);background:#211713}
 @media(max-width:720px){.holiday-format-inner{width:88%;grid-template-columns:minmax(0,1fr);gap:20px}.holiday-format:nth-child(even) .holiday-format-photo{grid-column:auto;grid-row:auto}.holiday-format-copy{max-width:none}.holiday-format{scroll-margin-top:66px}}
+
+[data-screen="holiday"] .holiday-jump{margin-block:0 10px}
+[data-screen="holiday"] .holiday-card-caption{align-self:flex-start;background:#1b120f;color:#fff5e5;padding:10px 12px}
+[data-screen="holiday"] .holiday-card-caption small{display:block;font-size:11px;letter-spacing:.07em;margin-top:6px;color:#f7dfbd}
+@media(max-width:560px){[data-screen="holiday"] .holiday-card-caption{font-size:15px;letter-spacing:.045em}}

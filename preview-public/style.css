@@ -178,3 +178,20 @@ button{font-family:inherit}
 /* New concert frame is positioned to the right of the opening copy. */
 .hero .hero-image{background-image:url("assets/hero-artist-stage.webp");background-position:62% 47%;}
 @media(max-width:650px){.hero .hero-image,.hero .home-video{background-position:62% 45%;object-position:62% 45%;}}
+
+/* Audit: keep privacy choices in the reading order instead of above page controls. */
+.cookie-notice {
+  position: static;
+  max-width: min(760px, calc(100% - 32px));
+  margin: 20px auto;
+  scroll-margin-block: 100px 16px;
+}
+.cookie-actions button { min-height: 44px; }
+
+/* Modal contents scroll independently, without chaining to the document. */
+html:has(.poster-dialog[open], .gallery-viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.poster-dialog[open], .gallery-viewer[open] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}

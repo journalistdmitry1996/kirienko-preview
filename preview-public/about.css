@@ -49,3 +49,9 @@
 .bio-accordina p{margin:8px 0 0;color:oklch(87% .024 78);font-size:16px;line-height:1.55}
 .bio-accordina a{min-height:44px;display:inline-flex;align-items:center;gap:7px;color:var(--gold);font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .bio-accordina a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.bio-chapter-copy p+p{margin-block-start:.7em}
+.bio-intro .bio-listen{display:inline-flex;align-items:center;gap:.45em;min-height:44px;color:var(--gold);font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.bio-intro .bio-listen:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bio-intro .bio-actions{margin-top:12px}
+@media(max-width:760px){.bio-chapter-copy{grid-column:2}.bio-intro .bio-actions{margin-top:10px}}

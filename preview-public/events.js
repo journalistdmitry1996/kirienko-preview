@@ -95,14 +95,23 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  if(active&&e.ticketMode==='offline')badge='Билеты продаются офлайн';
  else if(active&&e.ticketMode==='both')badge=e.status==='planned'?'Анонс · онлайн и офлайн':(e.ticketUrl?'Билеты онлайн и офлайн':'Билеты офлайн · ссылка уточняется');
  else if(e.status==='on_sale'&&!e.ticketUrl)badge='Ссылка на билеты уточняется';
- body.append(el('span','concert-status',badge),el('h3',null,e.title),el('p',null,[e.city,e.venue,e.time,e.ageRating].filter(Boolean).join(' · ')));
- if(e.description)body.append(el('p','concert-description',e.description));
- if(active&&e.ticketNote)body.append(el('p','concert-ticket-note',e.ticketNote));
- const actions=el('div','concert-actions');const calendar=el('button','concert-save','В календарь ↗');calendar.type='button';calendar.setAttribute('aria-label',`Сохранить в календарь: ${e.title}, ${dateLabel(e)}`);calendar.addEventListener('click',()=>addCalendar(e));if(e.date>=today&&!['cancelled','completed','postponed'].includes(e.status))actions.append(calendar);
- if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);actions.append(link)}
- if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode))actions.append(cashControl(e));
+ body.append(el('span','concert-status',badge),el('h3',null,e.title),el('p','concert-venue',[e.city,e.venue,e.time,e.ageRating].filter(Boolean).join(' · ')));
+
+ // The first sentence of the published cash notice contains the confirmed price.
+ const price=active&&e.ticketNote.match(/^Билеты в кассе: [^.]+\./u)?.[0];
+ const note=price?e.ticketNote.slice(price.length).trim():active?e.ticketNote:'';
+ if(price)body.append(el('p','concert-price',price));
+ const primary=el('div','concert-actions concert-primary');
+ if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);primary.append(link)}
+ if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode))primary.append(cashControl(e));
+ const actions=el('div','concert-actions concert-secondary');const calendar=el('button','concert-save','В календарь ↗');calendar.type='button';calendar.setAttribute('aria-label',`Сохранить в календарь: ${e.title}, ${dateLabel(e)}`);calendar.addEventListener('click',()=>addCalendar(e));if(e.date>=today&&!['cancelled','completed','postponed'].includes(e.status))actions.append(calendar);
  if(e.poster&&posterViewer){const poster=el('button','concert-poster','Смотреть афишу');poster.type='button';poster.setAttribute('aria-label',`Смотреть афишу: ${e.city}, ${dateLabel(e)}`);poster.setAttribute('aria-haspopup','dialog');poster.addEventListener('click',()=>openPoster(poster,e));actions.append(poster)}
- item.append(when,body,actions);return item}
+
+ if(primary.children.length)body.append(primary);
+ if(actions.children.length)body.append(actions);
+ if(note)body.append(el('p','concert-ticket-note',note));
+ if(e.description)body.append(el('p','concert-description',e.description));
+ item.append(when,body);return item}
 function countText(n){const mod100=n%100,mod10=n%10;return `${n} ${mod100>=11&&mod100<=14?'событий':mod10===1?'событие':mod10>=2&&mod10<=4?'события':'событий'}`}
 function render(){results.replaceChildren();const chosen=city.value;const showOld=archive.checked;const view=safeEvents.filter(e=>(chosen==='all'||e.city===chosen)&&(showOld||e.date>=today));count.textContent=view.length?countText(view.length):'Даты уточняются';if(!view.length){const block=el('div','events-empty');const symbol=el('span','events-empty-symbol','♪');symbol.setAttribute('aria-hidden','true');const copy=el('div');copy.append(el('strong',null,safeEvents.length?'В выбранном городе пока нет выступлений':'Афиша готовится к публикации'),el('p',null,'Следите за новыми датами: подтверждённые концерты будут опубликованы здесь.'));block.append(symbol,copy);results.append(block)}else view.forEach(e=>results.append(entry(e)))}
 const cities=[...new Set(safeEvents.map(e=>e.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));

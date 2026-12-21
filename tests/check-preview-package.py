@@ -77,7 +77,13 @@ for section, count_min in (("portfolio", 1), ("media", 0)):
     page=root/section/"index.html"
     markup=ShowcaseMarkup()
     markup.feed(page.read_text(encoding="utf8"))
-    assert len(markup.clips)==3, section
+    # Portfolio also links one existing clip beside the opening career figures.
+    names=[pathlib.Path(urlsplit(tag["href"]).path).name for tag in markup.clips]
+    expected=["kir-review-mezen.mp4", "kir-review-moscow.mp4", "kir-review-vidnoe.mp4"]
+    if section=="portfolio":
+        expected.append("kir-review-mezen.mp4")
+        assert markup.clips[0].get("class")=="portfolio-featured-review"
+    assert sorted(names)==sorted(expected), (section, names)
     assert len(markup.gallery_links)>=count_min
     assert len(markup.gallery_links)==len(markup.images)
     for tag,key,suffix,max_bytes,pattern in (
