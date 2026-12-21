@@ -5,7 +5,7 @@
  let trigger, openVersion=0;
  const heading=dialog.querySelector('.film-heading'), fallback=error?.querySelector('a'), originalPoster=film.poster, originalHeading=heading?.textContent || '';
  function selectFilm(link){
-  film.poster=link.querySelector('img')?.src || originalPoster;
+  film.poster=link.dataset.filmPoster || link.querySelector('img')?.src || originalPoster;
   if(heading)heading.textContent=link.dataset.filmTitle||originalHeading;
   if(fallback)fallback.href=link.href;
  }
