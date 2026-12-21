@@ -88,3 +88,13 @@
   .route-page .request-direct-desktop { display:none; }
   .route-page .request-dialog .request-direct-mobile { display:inline-flex; }
 }
+
+/* Seven social links: four above a centered row of three. */
+.route-page .site-footer .social-links {
+  display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); justify-items:center;
+  width:min(100%,228px); gap:10px 0;
+}
+.route-page .site-footer .social-links > .social-icon {
+  grid-column:span 2; width:min(48px,calc(100% - 4px)); height:auto; aspect-ratio:1;
+}
+.route-page .site-footer .social-links > .social-icon:nth-child(5) { grid-column:2 / span 2; }
