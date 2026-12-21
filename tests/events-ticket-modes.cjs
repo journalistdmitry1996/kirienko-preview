@@ -35,6 +35,11 @@ for(let i=0;i<3;i++) {
   assert.equal(rows[i].children[0].children[1].textContent,'марта 2027');
   assert.equal(rows[i].children[1].children[0].textContent,'Билеты продаются офлайн');
   assert(!checkout(rows[i]));
+  const summary=rows[i].children[1].children.find(x=>x.className==='concert-description');
+  assert.match(summary.textContent,new RegExp(['Конош','Березник','Шенкурск'][i]));
+  const note=rows[i].children[1].children.find(x=>x.className==='concert-ticket-note');
+  assert.match(note.textContent,new RegExp(['500','600','600'][i]+' ₽'));
+  assert.match(note.textContent,/350 ₽.*Для ветеранов, участников и семей участников СВО вход бесплатный\./);
   const cash=rows[i].children[2].children.find(x=>x.className==='cash-contact');
   assert.equal(cash.children[0].tag,'button');
   assert.equal(cash.children[0].href,undefined);

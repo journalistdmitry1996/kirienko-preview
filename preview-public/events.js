@@ -30,6 +30,8 @@ function openPoster(trigger,e){
  if(!posterViewer||!e.poster)return;
  const img=posterViewer.querySelector('.poster-image');
  const feedback=posterViewer.querySelector('.poster-feedback');
+ const description=posterViewer.querySelector('.poster-description');
+ if(description){description.textContent=e.description;description.hidden=!e.description;}
  const note=posterViewer.querySelector('.poster-ticket-note');
  const phone=posterViewer.querySelector('.poster-boxoffice');
  posterViewer.querySelector('#poster-title').textContent=e.title;
@@ -94,6 +96,7 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  else if(active&&e.ticketMode==='both')badge=e.status==='planned'?'Анонс · онлайн и офлайн':(e.ticketUrl?'Билеты онлайн и офлайн':'Билеты офлайн · ссылка уточняется');
  else if(e.status==='on_sale'&&!e.ticketUrl)badge='Ссылка на билеты уточняется';
  body.append(el('span','concert-status',badge),el('h3',null,e.title),el('p',null,[e.city,e.venue,e.time,e.ageRating].filter(Boolean).join(' · ')));
+ if(e.description)body.append(el('p','concert-description',e.description));
  if(active&&e.ticketNote)body.append(el('p','concert-ticket-note',e.ticketNote));
  const actions=el('div','concert-actions');const calendar=el('button','concert-save','В календарь ↗');calendar.type='button';calendar.setAttribute('aria-label',`Сохранить в календарь: ${e.title}, ${dateLabel(e)}`);calendar.addEventListener('click',()=>addCalendar(e));if(e.date>=today&&!['cancelled','completed','postponed'].includes(e.status))actions.append(calendar);
  if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);actions.append(link)}
