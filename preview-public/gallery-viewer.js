@@ -3,30 +3,28 @@
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const image = dialog.querySelector('img');
   const controls = dialog.querySelector('.gallery-controls');
-  let group, index, opener;
+  const group = [...document.querySelectorAll('.photo-grid a[data-gallery]')];
+  let index, opener;
+  controls.hidden = group.length < 2;
   const show = () => {
     const link = group[index], alt = link.querySelector('img').alt;
     image.alt = alt;
     image.src = link.href;
   };
   const move = direction => {
-    if (!group || group.length < 2) return;
+    if (group.length < 2 || !Number.isInteger(index)) return;
     index = (index + direction + group.length) % group.length;
     show();
   };
-  document.querySelectorAll('.photo-grid').forEach(grid => {
-    const links = [...grid.querySelectorAll('a[data-gallery]')];
-    links.forEach((link, i) => {
+  group.forEach((link, i) => {
       link.setAttribute('aria-haspopup', 'dialog');
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        group = links; index = i; opener = link;
-        controls.hidden = links.length < 2;
+        index = i; opener = link;
         show();
         dialog.showModal();
       });
-    });
   });
   dialog.querySelector('.gallery-close').addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('[data-gallery-step]').forEach(btn => btn.addEventListener('click', () => move(Number(btn.dataset.galleryStep))));

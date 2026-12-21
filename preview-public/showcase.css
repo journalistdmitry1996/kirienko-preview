@@ -47,3 +47,15 @@
 .recognition-more summary{cursor:pointer;color:var(--gold);min-height:44px;padding-block:12px;font-size:14px;font-weight:650}
 .recognition-more summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .recognition-more[open] summary{margin-bottom:12px}
+
+.gallery-viewer figure{position:relative;padding-inline:50px}
+.gallery-viewer .gallery-controls{position:absolute;inset:50% 0 auto;transform:translateY(-50%);padding:0;pointer-events:none}
+.gallery-viewer .gallery-controls button{display:grid;place-items:center;pointer-events:auto;color:var(--gold);background:transparent;border-color:transparent;border-radius:4px;padding:0}
+.gallery-viewer .gallery-controls button:hover{background:#d5b68b15;color:var(--paper)}
+.gallery-viewer .gallery-controls svg{display:block;max-width:calc(100% - 4px);transition:transform .18s ease}
+.gallery-viewer .gallery-controls [data-gallery-step="-1"] svg{transform:scaleX(-1)}
+.gallery-viewer .gallery-controls [data-gallery-step="1"]:is(:hover,:focus-visible) svg{transform:translateX(2px)}
+.gallery-viewer .gallery-controls [data-gallery-step="-1"]:is(:hover,:focus-visible) svg{transform:translateX(-2px) scaleX(-1)}
+.gallery-viewer .gallery-controls .arrow-weave-mark{fill:var(--madder-light,#d16a51)}
+@media(max-width:560px){.gallery-viewer figure{padding-inline:37px}.gallery-viewer .gallery-controls button{width:34px;min-width:34px}}
+@media(prefers-reduced-motion:reduce){.gallery-viewer .gallery-controls svg{transition:none}}
