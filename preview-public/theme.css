@@ -1,0 +1,78 @@
+/* The approved dark palette remains the default. */
+.theme-toggle[hidden]{display:none!important}
+.theme-toggle{flex:none;display:inline-grid;place-items:center;width:44px;min-height:44px;padding:0;background:transparent;border:1px solid var(--line);color:var(--gold);cursor:pointer}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle:hover,.theme-toggle:focus-visible{border-color:var(--gold);outline:2px solid transparent;outline-offset:2px}
+.theme-toggle:focus-visible{outline-color:var(--gold)}
+.theme-toggle [data-moon],html[data-theme="light"] .theme-toggle [data-sun]{display:none}
+html[data-theme="light"] .theme-toggle [data-moon]{display:block}
+.legal-document .theme-toggle{margin-bottom:12px}
+@media(max-width:560px){
+  .route-page .header:has(.theme-toggle:not([hidden])){gap:4px}
+  .route-page .header .theme-toggle{width:36px}
+  .route-page .header:has(.theme-toggle:not([hidden])) .header-cta{margin-inline-start:0}
+}
+@media(max-width:400px){
+  .route-page .header:has(.theme-toggle:not([hidden])) .brand-name{display:none}
+}
+
+html[data-theme="light"]{
+  color-scheme:light;
+  --ink:#f0e3cb; --paper:#291a19; --gold:#763b37; --line:#b9a288;
+  --madder:#773039; --madder-light:#873844;
+  --light-surface:#faf0dc; --light-alt:#e8d7bc; --light-muted:#5d4740;
+  --concert-surface:#faf0dc; --concert-border:#b9a288;
+  --paper-grain:radial-gradient(ellipse at 10% 0%,#fff9eaae,transparent 57%),radial-gradient(ellipse at 94% 30%,#ae80591a,transparent 64%),repeating-linear-gradient(109deg,#80573404 0 1px,transparent 1px 7px);
+}
+html[data-theme="light"] body{background:var(--paper-grain),var(--ink);color:var(--paper)}
+html[data-theme="light"] :is(.header,.section-controls,.site-footer){background:var(--paper-grain),var(--light-alt);color:var(--paper)}
+html[data-theme="light"] :is(.nav,.nav-legal,.page-copy p,.hero-note,.page-index,.stats span,.footer-contact .contact-role,.hero-side,.studio-proof small){color:var(--light-muted)}
+html[data-theme="light"] .nav :is(a:hover,a.current),html[data-theme="light"] .footer-jump{color:var(--paper)}
+@media(max-width:1390px){html[data-theme="light"] .route-page .nav{background:var(--light-surface)}}
+html[data-theme="light"] .route-page .brand-logo-ink{color:var(--paper)}
+html[data-theme="light"] .route-page .section-switcher > .arrow-btn:hover{background:#cdb19255;color:var(--paper)}
+html[data-theme="light"] .transition{background:var(--ink)}
+html[data-theme="light"] .inner-page:after{
+  background:linear-gradient(90deg,#f0e3cbfa 0%,#f0e3cbed 56%,#f0e3cb99 100%),var(--paper-grain)
+}
+html[data-theme="light"] .hero .hero-shade{
+  background:linear-gradient(90deg,#f0e3cb 0%,#f0e3cbf9 32%,#f0e3cbdb 52%,#f0e3cb25 82%),linear-gradient(0deg,#f0e3cb,transparent 38%)
+}
+html[data-theme="light"] .hero .home-video{filter:none}
+html[data-theme="light"] .hero-side{background:var(--light-surface);padding:8px 12px}
+html[data-theme="light"] .hero :is(.home-promo,.motion-toggle){background:#faf0dcf0;border:1px solid var(--line);color:var(--paper);padding-inline:10px}
+@media(max-width:760px){
+  html[data-theme="light"] .hero .hero-shade{background:linear-gradient(90deg,#f0e3cbf7,#f0e3cbd9 73%,#f0e3cbad),linear-gradient(0deg,#f0e3cb,transparent 40%)}
+}
+html[data-theme="light"] :is(.button.gold,.button.gold:hover,.concert-actions .concert-ticket,.concert-actions .concert-ticket:hover){color:#fff6e7;background:var(--madder);border-color:#773039}
+html[data-theme="light"] :is(.button.gold,.concert-actions .concert-ticket):hover{background:#5f242c}
+html[data-theme="light"] :is(.button.outline,.bio-intro .button.outline,.header-cta,.events-filters select,.concert-actions a:not(.concert-ticket),.concert-actions button,.poster-boxoffice .cash-trigger,.studio-sample-toggle){background:var(--light-surface);color:var(--paper);border-color:var(--gold)}
+html[data-theme="light"] :is(.button.outline,.header-cta,.concert-actions a:not(.concert-ticket),.concert-actions button,.poster-boxoffice .cash-trigger,.studio-sample-toggle):hover{background:var(--light-alt);color:var(--gold)}
+html[data-theme="light"] :is(.next-live,.music-player,.legal-document .legal-draft){background:var(--light-surface)}
+html[data-theme="light"] :is(.showcase-section.alt,.holiday-format:nth-child(even),.holiday-format-contact,.bio-story,.music-section,.cookie-notice){background:var(--paper-grain),var(--light-alt)}
+html[data-theme="light"] :is(.program-repertoire,.bio-works,.showcase-section,.holiday-format){background:var(--paper-grain),var(--ink)}
+html[data-theme="light"] .showcase-section{--showcase-muted:var(--light-muted)}
+html[data-theme="light"] :is(.bio-chapter p,.bio-repertoire ul,.bio-accordina p,.holiday-format-copy p,.program-repertoire p:not(.eyebrow),.poster-copy p:not(.eyebrow),.legal-document .draft,.concert-when,.concert-status,.events-count,.events-empty p){color:var(--light-muted)}
+html[data-theme="light"] :is(.holiday-format-copy .holiday-format-lead,.music-heading p:not(.eyebrow)){color:var(--paper)}
+html[data-theme="light"] .bio-scene::after{background:linear-gradient(90deg,#f0e3cb 0%,#f0e3cbf0 26%,#f0e3cbb0 51%,transparent 78%),linear-gradient(0deg,#f0e3cb,transparent 40%)}
+@media(max-width:760px){html[data-theme="light"] .bio-scene::after{background:linear-gradient(0deg,#f0e3cb,transparent 46%)}}
+html[data-theme="light"] .studio-card.studio-sample{background:radial-gradient(ellipse at 50% 48%,#faf0dc 0%,#e8d7bc 78%);border-color:var(--line)}
+html[data-theme="light"] .studio-wave-played{color:var(--madder)}
+html[data-theme="light"] .studio-wave-base{opacity:.48}
+html[data-theme="light"] .track-link:is(:hover,[aria-current=true]){background:#b8815d24}
+html[data-theme="light"] :is(.chips span,.events-demo-warning,.events-empty,.footer-social){background:var(--light-surface);color:var(--paper)}
+html[data-theme="light"] .site-footer .social-icon:hover{background:var(--light-surface);color:var(--paper);border-color:var(--gold)}
+/* Photographs and media viewers keep their own contrast instead of being inverted. */
+html[data-theme="light"] :is(.promo-tile,.media-card,.film-dialog){--paper:#fff5e5;--gold:#ebc98f}
+html[data-theme="light"] :is(.promo-tile-caption strong,.promo-tile-icon,.film-close){color:#fff5e5}
+html[data-theme="light"] :is(.photo-grid a,.holiday-format-photo,.poster-visual){background:#dbc5a9}
+html[data-theme="light"] :is(.poster-dialog,.request-dialog,.gallery-viewer){background:var(--light-surface);color:var(--paper);border-color:var(--line)}
+html[data-theme="light"] :is(.poster-close,.gallery-viewer button,.request-close){background:var(--light-surface);color:var(--paper);border-color:var(--gold)}
+html[data-theme="light"] .request-dialog :is(input:not([type=checkbox]),select,textarea){background:#fff8ea;color:var(--paper);border-color:#8e6f5b}
+html[data-theme="light"] .request-dialog :is(a,.request-notice,.request-direct-desktop strong){color:var(--gold)}
+html[data-theme="light"] .request-dialog :focus-visible{outline-color:var(--gold)}
+html[data-theme="light"] :is(.round-stamp,.studio-sample-note){background:var(--light-surface);color:var(--gold)}
+html[data-theme="light"] .studio-list span{color:var(--light-muted)}
+html[data-theme="light"] :is(.portfolio-card,.contact-art,.legal-card){--paper:#fff5e5;--gold:#ebc98f;color:var(--paper)}
+html[data-theme="light"] .home-promo .promo-trigger:hover .play-mini{color:#fff5e5}
+html[data-theme="light"] .site-footer .social-icon--tiktok svg{filter:drop-shadow(0 0 .7px #2a1720)}
