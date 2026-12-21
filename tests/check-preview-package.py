@@ -68,7 +68,7 @@ class ShowcaseMarkup(HTMLParser):
         attrs=dict(attributes)
         if tag=="a" and "data-gallery" in attrs:
             self.gallery_links.append(attrs)
-        if tag=="a" and "data-film-manual" in attrs:
+        if tag=="a" and "data-film" in attrs and "kir-review-" in attrs.get("href", ""):
             self.clips.append(attrs)
         if tag=="img" and "kir-gallery-" in attrs.get("src",""):
             self.images.append(attrs)
@@ -77,6 +77,7 @@ for section, count_min in (("portfolio", 1), ("media", 0)):
     page=root/section/"index.html"
     markup=ShowcaseMarkup()
     markup.feed(page.read_text(encoding="utf8"))
+    assert len(markup.clips)==(3 if section=="media" else 0)
     assert len(markup.gallery_links)>=count_min
     assert len(markup.gallery_links)==len(markup.images)
     for tag,key,suffix,max_bytes,pattern in (
@@ -93,3 +94,7 @@ for section, count_min in (("portfolio", 1), ("media", 0)):
     for attrs in markup.images:
         assert attrs.get("loading")=="lazy" and attrs.get("alt") and attrs.get("width") and attrs.get("height")
 print("PASS: photo gallery and testimonial clips use optimized local media")
+
+assert re.search(r'class="studio-wave-seek" type="range"[^>]+aria-label="[^"]+"', studio)
+assert "data-studio-wave-progress" in studio
+assert "data-film-manual" not in (root/"media"/"index.html").read_text()
