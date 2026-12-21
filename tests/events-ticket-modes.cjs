@@ -42,7 +42,7 @@ for(let i=0;i<3;i++) {
   cash.children[0].events.click();
   assert.equal(cash.children[1].hidden,false);
   assert.match(cash.children[1].textContent,/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/);
-  assert.match(rows[i].children[2].children.find(x=>x.className==='concert-poster').href,/^\.\.\/assets\/kir-poster-.*\.webp$/);
+  assert(!rows[i].children[2].children.some(x=>x.className==='concert-poster'), 'no modal support must never navigate away');
 }
 assert.equal(checkout(rows[3]).href,ticket);
 assert.equal(checkout(rows[4]).href,ticket);
