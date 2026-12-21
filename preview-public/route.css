@@ -36,3 +36,29 @@
   .route-page .brand-logo-ink{background-color:currentColor;mask:url("assets/logo-white.webp") center / contain no-repeat}
   .route-page .brand-logo-ink img{opacity:0}
 }
+
+/* Keep section arrows beside the desktop navigation or the compact menu. */
+.route-page .section-switcher { display:flex; align-items:center; flex:none; gap:clamp(8px,1vw,15px); min-width:0; }
+.route-page .section-switcher > .arrow-btn {
+  flex:none; width:40px; height:44px; border:1px solid var(--line); border-radius:4px;
+  color:var(--paper); font:500 20px/1 var(--sans); text-decoration:none;
+}
+.route-page .section-switcher > .arrow-btn:hover { background:#ffffff13; border-color:var(--gold); }
+.route-page .section-switcher :is(.arrow-btn,.menu-toggle):focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.route-page .section-switcher > .menu-toggle { order:0; }
+.route-page .section-controls .page-position { display:grid; place-items:center; }
+@media (max-width:1390px) {
+  .route-page .section-switcher { margin-left:auto; gap:6px; }
+  .route-page .section-switcher .nav { width:100%; }
+  .route-page:not(.route-js) .section-switcher { width:100%; justify-content:space-between; order:4; }
+  .route-page:not(.route-js) .section-switcher .nav { width:auto; }
+}
+@media (max-width:480px) {
+  .route-page .header { gap:5px; padding-inline:3%; }
+  .route-page .section-switcher { gap:3px; }
+  .route-page .section-switcher > :is(.arrow-btn,.menu-toggle) { width:36px; min-width:36px; height:44px; padding-inline:0; }
+  .route-page .header .brand { gap:5px; }
+  .route-page .header .brand-logo-ink { width:clamp(46px,15vw,65px); }
+  .route-page .header .brand-name { padding-inline-start:5px; font-size:10px; }
+  .route-page .header-cta { font-size:11px; margin-left:auto; margin-right:0; }
+}
