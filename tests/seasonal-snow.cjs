@@ -65,7 +65,8 @@ assert.ok(scene.querySelector('.winter-snowball'));
 bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,'1');
 for(const phase of ['2','3']){bank.callbacks.keydown({key:' ',preventDefault(){}});bank.callbacks.keydown({key:'Enter',preventDefault(){}});assert.equal(bank.dataset.stage,phase);}
 h.steps(70);assert.ok(Number(bank.dataset.depth)>0);
-h.theme('light');h.steps();assert.equal(h.ctx.strokeStyle,'#8b5e6a');
+h.steps(2800);assert.equal(Number(bank.dataset.depth),18);
+h.theme('light');h.steps();assert.equal(h.ctx.strokeStyle,'#fdfbf8');
 h.hidden(true);assert.equal(h.frames,0);h.hidden(false);assert.equal(h.frames,1);
 h.modal(true);assert.equal(h.frames,0);h.modal(false);assert.equal(h.frames,1);
 h.reduce(true);assert.equal(h.frames,0);assert.equal(h.canvas(),undefined);assert.equal(h.bank(),undefined);

@@ -37,7 +37,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 650px)');
   const fine = matchMedia('(pointer: fine)');
-  const colors = {dark:'#fff0d7', light:'#8b5e6a'};
+  const colors = {dark:'#faf8f4', light:'#fdfbf8'};
   const root = document.documentElement;
   let layer, context, bank, status, frame = 0, timer = 0, last = 0;
   let w = 0, h = 0, settled = 0, flakes = [], modal = false;
@@ -54,6 +54,8 @@
     return node;
   }
   const radii = [19,14,10];
+  const maxSettled = 18;
+  const driftDepth = () => 4 + Math.min(maxSettled, settled) * 4.8;
   let scene, drift, targetMark, preview, face, loose, stack = [], drag = null;
   let lastPoint = null, heading = null, travel = 0, turn = 0, touchId = null;
   let gestureTimer;
@@ -86,7 +88,7 @@
   function refreshBank() {
     if (!bank) return;
     const box=frameForBank(), w=box.w, h=box.h;
-    const a=4+Math.min(8,settled)*1.35;
+    const a=driftDepth();
     const top=h-a;
     attrs(scene,{viewBox:'0 0 '+w+' '+h});
     attrs(drift,{d:'M0 '+(top+2)+' Q '+w*.12+' '+(top-8)+' '+w*.24+' '+top+' T '+w*.53+' '+(top-1)+' T '+w*.78+' '+(top-2)+' T '+w+' '+(top+1)+' V '+h+' H 0 Z'});
@@ -219,7 +221,7 @@
     flakes = Array.from({length:narrow.matches ? 13 : 25}, () => emit(true));
     refreshBank(); dirty = true;
   }
-  function draw(f) {
+  function draw(f, light) {
     context.save();
     context.translate(f.x,f.y);
     context.rotate(f.angle);
@@ -240,6 +242,11 @@
         context.lineTo(x*t-y*t*.75,y*t+x*t*.75);
       }
     }
+    if (light) {
+      const fill=context.strokeStyle, width=context.lineWidth;
+      context.strokeStyle='#88818a'; context.lineWidth=width+1.15; context.stroke();
+      context.strokeStyle=fill; context.lineWidth=width;
+    }
     context.stroke();
     context.restore();
   }
@@ -257,7 +264,8 @@
     const r = cachedRect;
     context.clearRect(0,0,w,h);
     context.lineCap = 'round';
-    context.strokeStyle = colors[root.dataset.theme === 'light' ? 'light' : 'dark'];
+    const light=root.dataset.theme === 'light';
+    context.strokeStyle = colors[light ? 'light' : 'dark'];
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i], oldY = f.y;
       if (fine.matches) {
@@ -276,13 +284,13 @@
       f.angle += f.spin*dt;
       if (f.x < -f.r) f.x=w+f.r;
       if (f.x > w+f.r) f.x=-f.r;
-      const landing = r && r.bottom-8;
+      const landing = r && r.bottom-driftDepth();
       if (r && oldY < landing && f.y >= landing && f.x >= r.left+12 && f.x <= r.right-12) {
-        if (settled < 8) { settled++; refreshBank(); }
+        if (settled < maxSettled) { settled++; refreshBank(); }
         flakes[i]=emit(false,true);
       } else if (f.y > h+f.r || f.y < -100) {
         flakes[i]=emit(false,!!r);
-      } else draw(f);
+      } else draw(f,light);
     }
     frame = requestAnimationFrame(tick);
   }
