@@ -79,3 +79,12 @@
 }
 .route-page .site-footer .footer-request-link:hover { text-decoration:underline; text-underline-offset:.2em; }
 .route-page .site-footer .footer-request-link:focus-visible { outline:2px solid var(--paper); outline-offset:3px; }
+
+/* Desktop visitors can copy the number; the phone layout keeps click-to-call. */
+.route-page .request-direct-desktop { margin:14px 0 0; font-size:14px; }
+.route-page .request-direct-desktop strong { color:#e3c89b; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.route-page .request-dialog .request-direct-mobile { display:none; }
+@media (max-width:760px) and (pointer:coarse) {
+  .route-page .request-direct-desktop { display:none; }
+  .route-page .request-dialog .request-direct-mobile { display:inline-flex; }
+}
