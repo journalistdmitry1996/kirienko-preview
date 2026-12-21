@@ -2,12 +2,14 @@ import pathlib, re, sys
 root=pathlib.Path(sys.argv[1])
 pages=("","about","events","media","program","holiday","studio","portfolio")
 attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp","logo-white.webp")
+tracks={"budem-zhit.mp3","v-moikh-rukakh.mp3","viva.mp3","neonovy-launzh.mp3","stary-domik-u-dorogi.mp3","taiga.mp3"}
+music_dir=root/"assets"/"music"
 allowed={".html",".css",".js",".txt",".mp4",".webp",".jpg",".svg",".png"}
 for p in root.rglob("*"):
     if p.is_dir():
-        assert p.name in set(pages) | {"assets"}, p
+        assert p.name in set(pages) | {"assets"} or p==music_dir, p
         continue
-    assert not p.is_symlink() and (p.suffix in allowed or p.name==".nojekyll"), p
+    assert not p.is_symlink() and (p.suffix in allowed or p.name==".nojekyll" or (p.parent==music_dir and p.name in tracks)), p
     assert p.stat().st_size <= 100 * 1024 * 1024, p
 for page in pages:
     content=(root/page/"index.html").read_text(encoding="utf8")
@@ -32,4 +34,11 @@ for path in [*(root / page / "index.html" for page in pages), *(root / p for p i
     relative = "/kirienko-preview/assets/" if path.name == "404.html" else ("../assets/" if path.parent != root else "./assets/")
     for size in (16, 32, 48):
         assert f'sizes="{size}x{size}" href="{relative}favicon-andrey-{size}.png"' in html, path
+assert {p.name for p in music_dir.iterdir()} == tracks
+music=(root/"media"/"index.html").read_text(encoding="utf8")
+assert 'id="music"' in music and 'Послушать больше' in music
+assert re.search(r'<audio\b[^>]*preload="none"', music)
+assert not re.search(r"<audio\b[^>]*(?:autoplay|src=)", music)
+for track in tracks:
+    assert f'../assets/music/{track}' in music and (music_dir/track).stat().st_size > 0, track
 print("PASS: 8 noindex routes, approved media only, intake disabled and legal preview separated")
