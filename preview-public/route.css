@@ -123,3 +123,34 @@
     mask:url("assets/max-mark-white.png") center / contain no-repeat;
   }
 }
+
+/* Reveal the compact navigation without moving or resizing the page. */
+@media (max-width:1390px) and (prefers-reduced-motion:no-preference) {
+  .route-page.route-js .section-switcher .nav.open {
+    overflow-x:hidden;
+    animation:kir-menu-veil .32s cubic-bezier(.25,.75,.25,1);
+  }
+  .route-page.route-js .section-switcher .nav.open > a {
+    --kir-menu-direction:-100vw;
+    --kir-menu-delay:36ms;
+    animation:kir-menu-entry .34s cubic-bezier(.18,.79,.3,1) var(--kir-menu-delay) backwards;
+  }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(even) { --kir-menu-direction:100vw; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(2) { --kir-menu-delay:68ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(3) { --kir-menu-delay:100ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(4) { --kir-menu-delay:132ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(5) { --kir-menu-delay:164ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(6) { --kir-menu-delay:196ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(7) { --kir-menu-delay:228ms; }
+  .route-page.route-js .section-switcher .nav.open > a:nth-child(n+8) { --kir-menu-delay:260ms; }
+  .route-page.route-js .section-switcher .nav.open:focus-within,
+  .route-page.route-js .section-switcher .nav.open:focus-within > a { animation:none; }
+}
+@keyframes kir-menu-veil {
+  from { clip-path:inset(0 0 100% 0); opacity:.75; }
+  to { clip-path:inset(0 0 0 0); opacity:1; }
+}
+@keyframes kir-menu-entry {
+  from { transform:translate3d(var(--kir-menu-direction),0,0); opacity:0; }
+  to { transform:translate3d(0,0,0); opacity:1; }
+}
