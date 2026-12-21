@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "preview-public"
 # Only version assets participating in this revision scheme; leave other URLs alone.
 TRACKED = {
-    "about.css", "events.js", "film.js", "holiday-formats.css", "home-fit.css",
+    "about.css", "content-data.js", "events.js", "film.js", "holiday-formats.css", "home-fit.css",
     "posters.css", "privacy.js", "request.js", "route.css", "route.js",
     "showcase.css", "studio-preview.css", "style.css",
 }
