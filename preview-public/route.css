@@ -170,13 +170,13 @@
 
 /* Keep the vertical desktop markers and the portfolio figures legible. */
 @media(min-width:761px) {
-  .route-page .inner-page .page-index {
+  .route-page .inner-page .page-layout .page-index {
     color:var(--paper);font-size:12.5px;font-weight:650;letter-spacing:.08em;line-height:1.3;
   }
-  .route-page .inner-page .page-index span {
+  .route-page .inner-page .page-layout .page-index span {
     color:var(--gold);font-size:29px;font-weight:600;letter-spacing:.025em;line-height:1;
   }
-  .route-page .inner-page .page-index i { flex:none; }
+  .route-page .inner-page .page-layout .page-index i { flex:none; }
 }
 .route-page [data-screen="portfolio"] .stats span {
   margin-top:3px;color:var(--paper);font-size:14px;font-weight:600;line-height:1.3;
