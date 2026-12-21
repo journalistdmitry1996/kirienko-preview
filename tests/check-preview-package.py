@@ -53,3 +53,43 @@ assert 'class="studio-mark">REC' not in studio
 for file in ("studio-preview.css","studio-preview.js"):
     assert (root/file).is_file() and f"../{file}?" in studio, file
 print("PASS: 8 noindex routes, approved media only, intake disabled and legal preview separated")
+
+# Check gallery and new video assets without fetching third-party media.
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
+
+class ShowcaseMarkup(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.gallery_links=[]
+        self.images=[]
+        self.clips=[]
+    def handle_starttag(self, tag, attributes):
+        attrs=dict(attributes)
+        if tag=="a" and "data-gallery" in attrs:
+            self.gallery_links.append(attrs)
+        if tag=="a" and "data-film-manual" in attrs:
+            self.clips.append(attrs)
+        if tag=="img" and "kir-gallery-" in attrs.get("src",""):
+            self.images.append(attrs)
+
+for section, count_min in (("portfolio", 1), ("media", 0)):
+    page=root/section/"index.html"
+    markup=ShowcaseMarkup()
+    markup.feed(page.read_text(encoding="utf8"))
+    assert len(markup.gallery_links)>=count_min
+    assert len(markup.gallery_links)==len(markup.images)
+    for tag,key,suffix,max_bytes,pattern in (
+        (markup.gallery_links,"href",".webp",400_000,r"kir-gallery-"),
+        (markup.images,"src",".webp",42_000,r"kir-gallery-"),
+        (markup.clips,"href",".mp4",2_500_000,r"kir-review-"),
+    ):
+        for attrs in tag:
+            url=urlsplit(attrs[key])
+            assert not url.netloc and not url.scheme
+            asset=(page.parent/unquote(url.path)).resolve()
+            assert asset.parent==(root/"assets").resolve() and asset.suffix==suffix
+            assert asset.name.startswith(pattern) and 0<asset.stat().st_size<max_bytes
+    for attrs in markup.images:
+        assert attrs.get("loading")=="lazy" and attrs.get("alt") and attrs.get("width") and attrs.get("height")
+print("PASS: photo gallery and testimonial clips use optimized local media")
