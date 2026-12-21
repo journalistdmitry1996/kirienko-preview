@@ -46,7 +46,7 @@
 .route-page .section-switcher > .arrow-btn:hover { background:#ffffff13; border-color:var(--gold); }
 .route-page .section-switcher :is(.arrow-btn,.menu-toggle):focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
 .route-page .section-switcher > .menu-toggle { order:0; }
-.route-page .section-controls .page-position { display:grid; place-items:center; }
+.route-page .section-controls .footer-jump { grid-column: -2 / -1; }
 @media (max-width:1390px) {
   .route-page .section-switcher { margin-left:auto; gap:6px; }
   .route-page .section-switcher .nav { width:100%; }
