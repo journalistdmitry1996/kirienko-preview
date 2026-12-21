@@ -2,13 +2,12 @@
   const dialog = document.querySelector('.gallery-viewer');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const image = dialog.querySelector('img');
-  const caption = dialog.querySelector('.gallery-caption');
+  const controls = dialog.querySelector('.gallery-controls');
   let group, index, opener;
   const show = () => {
     const link = group[index], alt = link.querySelector('img').alt;
     image.alt = alt;
     image.src = link.href;
-    caption.textContent = `${alt} · ${index + 1} из ${group.length}`;
   };
   const move = direction => {
     if (!group || group.length < 2) return;
@@ -23,7 +22,7 @@
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         group = links; index = i; opener = link;
-        dialog.querySelectorAll('[data-gallery-step]').forEach(btn => btn.hidden = links.length < 2);
+        controls.hidden = links.length < 2;
         show();
         dialog.showModal();
       });
