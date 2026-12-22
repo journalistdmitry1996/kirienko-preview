@@ -57,8 +57,6 @@
 @media(max-width:760px){.bio-chapter-copy{grid-column:2}.bio-intro .bio-actions{margin-top:10px}}
 
 /* External TV archive links */
-.bio-tv-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:20px}
-.bio-tv-links .bio-tv-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;min-height:64px;text-align:left;white-space:normal;padding:11px 14px}
-.bio-tv-link strong{font-size:15px;font-weight:650;line-height:1.25}
-.bio-tv-link>span{font-size:12px;line-height:1.4;opacity:.85}
-.bio-chapter .bio-tv-note{margin-top:10px;font-size:13px;line-height:1.5}
+.bio-chapter-copy .bio-tv-inline{color:var(--gold);font-weight:650;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.bio-chapter-copy .bio-tv-inline:hover{text-decoration-thickness:2px}
+.bio-chapter-copy .bio-tv-inline:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
