@@ -61,3 +61,59 @@ html[data-theme="light"] body[data-route="home"] .hero-shade {
     background:linear-gradient(0deg,#f0e3cb 0%,#f0e3cbf5 38%,#f0e3cbdf 51%,#f0e3cb77 65%,transparent 83%);
   }
 }
+
+/* Hero film titles are on the right (desktop) and lower third (portrait).
+   Keep the site text at the opposite side without darkening those titles. */
+body[data-route="home"] .hero .home-video {
+  object-position:50% 50%; filter:none;
+}
+body[data-route="home"] .hero .hero-shade {
+  background:linear-gradient(90deg,#18110ff5,#18110fb5 35%,#18110f44 50%,transparent 61%),linear-gradient(0deg,#18110f9c,transparent 16%);
+}
+@media(max-width:760px) {
+  body[data-route="home"] .hero-content {align-self:start;}
+  body[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(180deg,#18110ff2,#18110fbb 36%,#18110f44 56%,transparent 66%);
+  }
+}
+html[data-theme="light"] body[data-route="home"] .hero .hero-shade {
+  background:linear-gradient(90deg,#f0e3cb 0%,#f0e3cbf2 34%,#f0e3cb99 47%,transparent 60%);
+}
+@media(max-width:760px) {
+  html[data-theme="light"] body[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(180deg,#f0e3cb 0%,#f0e3cbdd 34%,#f0e3cb55 54%,transparent 64%);
+  }
+}
+
+/* The pause control is not part of the baked-in lower-right signature. */
+@media(min-width:761px) {
+  body[data-route="home"] .hero-utility {justify-content:flex-start}
+}
+@media(max-width:400px) {
+  body[data-route="home"] .hero-content {padding-block-start:9px}
+  body[data-route="home"] .hero h1 {
+    font-size:clamp(35px,10.4vw,44px); margin-block:6px 10px;
+  }
+  body[data-route="home"] .hero-content .actions .button {
+    font-size:11px; padding-inline:8px;
+  }
+  body[data-route="home"] .next-live {margin-top:8px}
+}
+@media(min-width:761px) and (orientation:landscape) {
+  body[data-route="home"] .hero .home-video {object-position:50% 85%}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:landscape) {
+  body[data-route="home"] .hero-content {max-width:44%}
+  body[data-route="home"] .hero-content .next-live {max-width:100%}
+}
+@media(min-width:761px) and (max-width:1024px) and (orientation:portrait) {
+  body[data-route="home"] .hero-content {align-self:start}
+  body[data-route="home"] .hero .home-video {object-position:50% 92%}
+  body[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(180deg,#18110ff2,#18110fbb 36%,#18110f44 56%,transparent 66%);
+  }
+  body[data-route="home"] .hero-utility {justify-content:flex-end}
+  html[data-theme="light"] body[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(180deg,#f0e3cb 0%,#f0e3cbdd 34%,#f0e3cb55 54%,transparent 64%);
+  }
+}

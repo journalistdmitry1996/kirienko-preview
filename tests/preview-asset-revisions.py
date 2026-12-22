@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1] / "preview-public"
 # Only version assets participating in this revision scheme; leave other URLs alone.
 TRACKED = {
     "about.css", "content-data.js", "events.js", "film.js", "holiday-formats.css", "home-fit.css",
-    "posters.css", "privacy.js", "request.js", "route.css", "route.js",
-    "showcase.css", "studio-preview.css", "style.css",
+    "posters.css", "program.css", "legal-preview.css", "privacy.js", "request.js", "route.css", "route.js",
+    "showcase.css", "studio-preview.css", "style.css", "theme.css",
 }
 ATTR = re.compile(r'(?P<name>href|src)="(?P<url>(?:\.{0,2}/|/kirienko-preview/)?[\w.-]+\.(?:css|js))(?:\?v=[^"]*)?"')
 parser = argparse.ArgumentParser(description=__doc__)

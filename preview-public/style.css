@@ -195,3 +195,6 @@ html:has(.poster-dialog[open], .gallery-viewer[open]) { overflow: hidden; scroll
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom;
 }
+
+/* Generous text line boxes keep multiline heading selection bands distinct. */
+.hero h1,.page-copy h1 {line-height:1.24}

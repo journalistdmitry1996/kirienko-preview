@@ -2,7 +2,7 @@ import pathlib, re, sys
 from event_calendar_assets import event_calendars
 root=pathlib.Path(sys.argv[1])
 pages=("","about","events","media","program","holiday","studio","portfolio")
-attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp","logo-white.webp")
+attachments=("hero-artist-stage.mp4","hero-artist-stage.webp","hero-90s-desktop-web.mp4","hero-90s-mobile.mp4","hero-90s-poster.webp","artist-promo.mp4","artist-promo-mobile.mp4","events-promo.mp4","events-promo-mobile.mp4","logo-symbol.webp","logo-white.webp")
 tracks={"budem-zhit.mp3","v-moikh-rukakh.mp3","viva.mp3","neonovy-launzh.mp3","stary-domik-u-dorogi.mp3","taiga.mp3"}
 studio_excerpt="neonovy-launzh-preview.mp3"
 music_dir=root/"assets"/"music"
