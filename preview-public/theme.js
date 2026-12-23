@@ -1,3 +1,71 @@
+// Local economy detection based on measured load time and network only.
+(() => {
+  'use strict';
+  const root=document.documentElement;
+  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  const navigation=performance.getEntriesByType?.('navigation')?.[0];
+  let timingSlow=false, ready=false, notice, dismissTimer, lastReason='', deadlineTimer, observer;
+  // QA 23 Dec 2026: average observed LCP and DOM-ready times + 1 s (ms).
+  // Internal weak4G/fast3G estimates add the measured home network penalty to
+  // the measured internal 4G mean. Slow 3G is handled immediately by the network rule.
+  const home=/(?:\/|\/index\.html)$/.test(location.pathname)&&!/(?:about|events|media|program|holiday|studio|portfolio)\/(?:index\.html)?$/.test(location.pathname);
+  const limits=home?{normal:[1667,2548],weak4g:[2325,3956],fast3g:[2441,4281]}:{normal:[1949,2900],weak4g:[2607,4308],fast3g:[2723,4633]};
+  function tier(){
+    const c=connection||{};
+    if(c.effectiveType==='3g'||(c.downlink>0&&c.downlink<=1.6))return 'fast3g';
+    if((c.downlink>0&&c.downlink<=3)||(c.rtt>=140))return 'weak4g';
+    return 'normal';
+  }
+  const [paintLimit,readyLimit]=limits[tier()];
+  function reason(){
+    const c=connection||{};
+    if(c.saveData===true)return 'save-data';
+    if(['slow-2g','2g'].includes(c.effectiveType)||
+       (Number.isFinite(c.downlink)&&c.downlink>0&&c.downlink<=1)||
+       (Number.isFinite(c.rtt)&&c.rtt>=400)||
+       (c.effectiveType==='3g'&&!Number.isFinite(c.downlink)))return 'network';
+    return timingSlow?'timing':'';
+  }
+  function hide(){clearTimeout(dismissTimer);notice?.remove();notice=null;}
+  function show(why){
+    hide();if(!why||!document.body)return;
+    notice=document.createElement('aside');notice.className='traffic-notice';
+    const msg=document.createElement('span');msg.setAttribute('role','status');
+    msg.textContent=why==='network'?'Медленная скорость соединения. Включен режим экономии трафика.':why==='timing'?'Сайт загружается дольше обычного. Включен режим экономии трафика.':'Включен режим экономии трафика по настройкам браузера.';
+    const close=document.createElement('button');close.type='button';close.className='traffic-notice-close';close.setAttribute('aria-label','Закрыть уведомление');close.textContent='×';close.addEventListener('click',hide);
+    notice.append(msg,close);document.body.append(notice);dismissTimer=setTimeout(hide,8500);
+  }
+  function sync(){
+    const why=reason(),mode=why?'economy':ready?'normal':'pending';
+    const old=root.dataset.trafficMode;
+    root.dataset.trafficMode=mode;
+    if(why)root.dataset.trafficReason=why;else delete root.dataset.trafficReason;
+    if(document.body&&why!==lastReason){lastReason=why;show(why);}
+    if(old!==mode)window.dispatchEvent(new Event('kir:trafficchange'));
+  }
+  function markSlow(){if(!timingSlow){timingSlow=true;sync();}}
+  // Check real elapsed load time, not processor or memory claims. The video has
+  // no active src until the initial interface is ready, so it never competes with it.
+  // Only react to initial LCP candidates, not later interactive content.
+  try {
+    observer=new PerformanceObserver(list=>{
+      for(const entry of list.getEntries())if(entry.startTime>paintLimit)markSlow();
+    });
+    observer.observe({type:'largest-contentful-paint',buffered:true});
+  } catch {observer=null;}
+  deadlineTimer=setTimeout(()=>{if(!ready)markSlow();},Math.max(0,readyLimit-performance.now()));
+  if(performance.now()>readyLimit)markSlow();
+  sync();
+  document.addEventListener('DOMContentLoaded',()=>{
+    clearTimeout(deadlineTimer);
+    if((navigation?.domContentLoadedEventStart||performance.now())>readyLimit)markSlow();
+    ready=true;sync();
+    setTimeout(()=>observer?.disconnect(),1500);
+  },{once:true});
+  connection?.addEventListener?.('change',sync);
+  window.addEventListener('pageshow',sync);
+})();
+
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -57,7 +125,7 @@
     button.append(icon,title);
     parent.append(button);toggles.push({button,title,kind});
     button.addEventListener('click',()=>{
-      if (motion.matches) return;
+      if (motion.matches || document.documentElement.dataset.trafficMode==='economy') return;
       disabledByUser=!disabledByUser;
       try { localStorage.setItem(snowKey,disabledByUser?'1':'0'); } catch { /* In-memory fallback. */ }
       sync();
@@ -66,9 +134,10 @@
   function syncSwitches(inSeason) {
     for (const {button,title,kind} of toggles) {
       button.hidden=!inSeason;
-      button.disabled=motion.matches;
-      button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches));
-      button.title=motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
+      const economy=document.documentElement.dataset.trafficMode==='economy';
+      button.disabled=motion.matches||economy;
+      button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches && !economy));
+      button.title=economy?'Зимний эффект отключен в режиме экономии трафика':motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
       title.textContent=kind==='menu' && !motion.matches ? button.title : 'Зимний эффект';
     }
   }
@@ -400,7 +469,7 @@
     const now=new Date();
     const inSeason=isSnowSeason(now) || testSeason;
     syncSwitches(inSeason);
-    if (motion.matches || !inSeason || disabledByUser) {
+    if (motion.matches || root.dataset.trafficMode==='economy' || !inSeason || disabledByUser) {
       stop();
       layer?.remove(); bank?.remove();
       resetBank(); layer=null; bank=null; scene=null; drift=null; preview=null; context=null; cachedRect=null; pointer={x:-1000,y:-1000};
@@ -453,5 +522,6 @@
   const clearPointer = () => { pointer={x:-1000,y:-1000}; };
   document.documentElement.addEventListener('pointerleave',clearPointer,{passive:true});
   window.addEventListener('blur',clearPointer);
+  window.addEventListener('kir:trafficchange',sync);
   watch(motion,sync); watch(narrow,resize); watch(fine,clearPointer);
 })();

@@ -29,13 +29,27 @@
   }
   const videos=[...page.querySelectorAll('.ambient-video')];
   const video=page.querySelector('.home-video'), pause=page.querySelector('.motion-toggle');
+  const economy=()=>document.documentElement.dataset.trafficMode==='economy';
+  const pending=()=>document.documentElement.dataset.trafficMode==='pending';
+  function syncControl(){
+    if(!pause||!video)return;
+    const off=!!video.dataset.paused||(economy()&&!video.dataset.trafficManual);
+    pause.textContent=off?'▶  Оживить фон':'Ⅱ  Пауза фона';
+    pause.setAttribute('aria-pressed',String(off));
+  }
   function syncAmbient(){
     const blocked=motion.matches||leaving||!!document.querySelector('dialog[open]');
     for(const item of videos){
-      if(blocked||item.dataset.paused)item.pause();
-      else if(item.paused)item.play().catch(()=>{});
+      if(blocked||pending()||item.dataset.paused||(economy()&&!item.dataset.trafficManual))item.pause();
+      else if(item.paused&&item.hasAttribute('src'))item.play().catch(()=>{});
     }
+    syncControl();
   }
+  window.addEventListener('kir:trafficchange',()=>{
+    if(video&&!economy())delete video.dataset.trafficManual;
+    if(economy()) {page.classList.remove('assembling','assembled');}
+    syncAmbient();
+  });
   if(videos.length){
     if(motion.addEventListener)motion.addEventListener('change',syncAmbient);
     else motion.addListener(syncAmbient);
@@ -45,11 +59,11 @@
     else observeDialogs();
   }
   if(video&&pause)pause.addEventListener('click',()=>{
-    const paused=!video.dataset.paused;
-    if(paused)video.dataset.paused='1';
-    else delete video.dataset.paused;
-    pause.textContent=paused?'▶  Оживить фон':'Ⅱ  Пауза фона';
-    pause.setAttribute('aria-pressed',String(paused));
+    const off=!!video.dataset.paused||(economy()&&!video.dataset.trafficManual);
+    if(off){delete video.dataset.paused;if(economy())video.dataset.trafficManual='1';}
+    else {video.dataset.paused='1';delete video.dataset.trafficManual;}
+    window.dispatchEvent(new Event('kir:hero-source'));
+    syncControl();
     syncAmbient();
   });
   window.addEventListener('pageshow',e=>{if(e.persisted){reset();syncAmbient()}});
@@ -76,7 +90,7 @@
     const a=e.target.closest('a[data-page]');
     if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||a.target||document.querySelector('dialog[open]'))return;
     const u=new URL(a.href,location.href);
-    if(u.origin!==location.origin||u.pathname===location.pathname||motion.matches)return;
+    if(u.origin!==location.origin||u.pathname===location.pathname||motion.matches||economy())return;
     e.preventDefault();
     if(leaving)return;
     leaving=true;
@@ -84,7 +98,7 @@
     syncAmbient();
     timer=setTimeout(()=>location.assign(u.href),560);
   });
-  if(!motion.matches){
+  if(!motion.matches&&!economy()){
     page.classList.add('assembling','assembled');
     setTimeout(()=>page.classList.remove('assembling','assembled'),1600);
   }
