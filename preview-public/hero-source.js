@@ -2,14 +2,14 @@
   'use strict';
   const video=document.querySelector('.home-video');
   if(!video)return;
-  const mobile=video.querySelector('source[media]');
-  const desktop=video.querySelector('source:not([media])');
-  if(!mobile||!desktop)return;
-  const media=matchMedia(mobile.media);
+  const sources=Array.from(video.querySelectorAll('source')).map(source=>({source,media:source.media?matchMedia(source.media):null}));
+  if(!sources.length)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let requested='', generation=0;
   function choose(){
-    const target=(media.matches?mobile:desktop).src;
+    const selected=sources.find(({media})=>!media||media.matches);
+    if(!selected)return;
+    const target=selected.source.src;
     if(target===requested)return;
     requested=target;
     const id=++generation;
@@ -27,6 +27,9 @@
     video.load();
   }
   choose();
-  if(media.addEventListener)media.addEventListener('change',choose);
-  else media.addListener(choose);
+  for(const {media} of sources){
+    if(!media)continue;
+    if(media.addEventListener)media.addEventListener('change',choose);
+    else media.addListener(choose);
+  }
 })();

@@ -117,3 +117,10 @@ html[data-theme="light"] body[data-route="home"] .hero .hero-shade {
     background:linear-gradient(180deg,#f0e3cb 0%,#f0e3cbdd 34%,#f0e3cb55 54%,transparent 64%);
   }
 }
+
+/* Near-square unfolded phones: keep the text column separate from the
+   dedicated right-aligned film captions, rather than cropping the 16:9 film. */
+@media(min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3) {
+  body[data-route="home"] .hero-content {max-width:43%}
+  body[data-route="home"] .hero .home-video {object-position:50% 50%}
+}
