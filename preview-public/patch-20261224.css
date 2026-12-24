@@ -98,16 +98,16 @@ html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:
  .route-page .header>.winter-toggle-header:not([hidden]){grid-area:winter;width:36px;min-height:44px;justify-self:end}
 }
 
-/* Winter garland: static thread of the site's double-diamond folk weave.
-   No event targets, layout shim, motion or ornament beyond the header. */
+/* Winter garland: a gently draped copper wire with warm, static glass lamps.
+   It occupies its own top strip; no animation or pointer targets. */
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{
-  --kir-winter-weave:url('assets/winter-garland.svg');
-  --kir-winter-drop:url('assets/winter-garland-drop.svg');
-  padding-top:8px;
+  --kir-winter-string:url('assets/winter-garland-r3.svg');
+  --kir-winter-drop:url('assets/winter-garland-drop-r3.svg');
+  padding-top:18px;
 }
 html[data-theme="light"][data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{
-  --kir-winter-weave:url('assets/winter-garland-light.svg');
-  --kir-winter-drop:url('assets/winter-garland-drop-light.svg');
+  --kir-winter-string:url('assets/winter-garland-light-r3.svg');
+  --kir-winter-drop:url('assets/winter-garland-drop-light-r3.svg');
 }
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before,
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{
@@ -115,18 +115,24 @@ html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .head
   inset-inline:0;z-index:0;
 }
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before{
-  inset-block-start:0;height:8px;
-  background:var(--kir-winter-weave) center top / 64px 8px repeat-x;
+  inset-block-start:0;height:18px;
+  background:var(--kir-winter-string) center top / 240px 18px repeat-x;
 }
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{
-  inset-block-start:7px;height:28px;
+  inset-block-start:10px;height:32px;
   background-image:var(--kir-winter-drop),var(--kir-winter-drop);
-  background-position:left top,right top;background-size:8px 28px;background-repeat:no-repeat;
+  background-position:left top,right top;background-size:8px 32px;background-repeat:no-repeat;
+}
+@media(min-width:761px){
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{min-height:88px;height:auto}
+}
+@media(min-width:701px) and (max-width:760px){
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{min-height:76px;height:auto}
 }
 @media(max-width:700px){
-  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{padding-top:8px}
-  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before{height:6px;background-size:48px 6px}
-  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{inset-block-start:5px;height:21px;background-size:6px 21px}
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{padding-top:17px}
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before{height:16px;background-size:214px 16px}
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{inset-block-start:9px;height:26px;background-size:7px 26px}
 }
 @media(prefers-reduced-motion:reduce){
   html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before,
