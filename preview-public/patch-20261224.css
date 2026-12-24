@@ -56,3 +56,20 @@ html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:
 .route-page .bio-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;background:#19120de5;color:#fff6e7;border:1px solid #d0b58e;border-radius:50%;font-size:17px}
 .route-page .bio-video-title{display:block;padding:3px 12px 10px;font-weight:650;font-size:14px;line-height:1.4}
 @media(max-width:480px){.route-page .bio-accordina-videos{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact desktop navigation at browser zoom: keep every section visible down to 1280 CSS px. */
+@media(min-width:1280px) and (max-width:1650px){
+ .route-page>.header{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;height:78px;min-height:78px;padding-inline:clamp(14px,1.6vw,26px);gap:clamp(7px,1vw,16px)}
+ .route-page .header>.brand{flex:none;gap:8px;overflow:visible}
+ .route-page .header .brand-logo-ink{width:clamp(73px,6.3vw,105px)}
+ .route-page .header .brand-name{font-size:clamp(11px,.83vw,13px);padding-inline-start:8px}
+ .route-page .header>.section-switcher{display:flex;flex:1 1 auto;min-width:0;width:auto;order:0;margin:0;justify-content:center;justify-self:auto;gap:clamp(4px,.45vw,8px)}
+ .route-page .header .section-switcher>.arrow-btn{width:34px;min-width:34px}
+ .route-page.route-js .header .section-switcher>.menu-toggle{display:none}
+ .route-page .header .section-switcher .nav,.route-page.route-js .header .section-switcher .nav,.route-page.route-js .header .section-switcher .nav.open{display:flex;flex:0 1 auto;flex-flow:row nowrap;position:static;inset:auto;width:auto;max-height:none;overflow:visible;align-items:center;justify-content:center;background:transparent;padding:0;border:none;gap:clamp(7px,.75vw,12px);font-size:clamp(11px,.86vw,13px);line-height:1.3}
+ .route-page .header .section-switcher .nav>a{flex:none;min-height:44px;padding:0;border:0;font:inherit;font-weight:550;letter-spacing:-.025em;white-space:nowrap}
+ .route-page .header .section-switcher .nav>a:after{display:block}
+ .route-page .header>.header-actions{gap:6px;flex:none}
+ .route-page .header .header-ticket,.route-page .header .header-cta{font-size:clamp(11px,.82vw,13px);padding-inline:9px;min-height:44px}
+ .route-page .header>.theme-toggle{width:44px;min-height:44px}
+}
