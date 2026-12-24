@@ -132,13 +132,14 @@
     });
   }
   function syncSwitches(inSeason) {
+    document.documentElement.toggleAttribute('data-winter-available',inSeason);
     for (const {button,title,kind} of toggles) {
       button.hidden=!inSeason;
       const economy=document.documentElement.dataset.trafficMode==='economy';
       button.disabled=motion.matches||economy;
       button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches && !economy));
       button.title=economy?'Зимний эффект отключен в режиме экономии трафика':motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
-      title.textContent=kind==='menu' && !motion.matches ? button.title : 'Зимний эффект';
+      button.setAttribute('aria-label',button.title); title.textContent=kind==='menu' && !motion.matches ? button.title : 'Зимний эффект';
     }
   }
   const colors = {dark:'#faf8f4', light:'#fdfbf8'};
