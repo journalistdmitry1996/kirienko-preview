@@ -127,3 +127,20 @@ assert 'О концерте' in event_html and 'Билеты в кассе пл�
 assert 'от популярных мелодий' in (root/"content-data.js").read_text(encoding="utf8")
 assert 'от народных мелодий' not in (root/"content-data.js").read_text(encoding="utf8")
 print("PASS: shared ticket CTA, private phone link removed, fallback contacts and current events")
+
+# Dec 24 media pass: verify all local files as committed; preserve disabled intake.
+media_patch=('kir-accordina-ozera.jpg','kir-accordina-ozera.mp4','kir-accordina-perfect.jpg','kir-accordina-perfect.mp4','kir-hero-20261224-desktop.mp4','kir-hero-20261224-desktop.webp','kir-hero-20261224-fold.mp4','kir-hero-20261224-fold.webp','kir-hero-20261224-mobile.mp4','kir-hero-20261224-mobile.webp','kir-program-20261223-mobile.mp4','kir-program-20261223.mp4','kir-program-20261223.webp')
+for name in media_patch:
+    assert 0<(root/"assets"/name).stat().st_size<100*1024*1024,name
+home=(root/"index.html").read_text(encoding="utf8")
+for key in ("desktop","mobile","fold"):
+    assert f'data-src="./assets/kir-hero-20261224-{key}.mp4" data-poster="./assets/kir-hero-20261224-{key}.webp"' in home
+about=(root/"about"/"index.html").read_text(encoding="utf8")
+assert about.count('class="bio-accordina-video"')==2
+for key in ("perfect","ozera"):
+    assert f'href="../assets/kir-accordina-{key}.mp4"' in about
+assert 'youtube.com/watch?v=tA_x2_949M8' not in about
+program=(root/"program"/"index.html").read_text(encoding="utf8")
+assert 'data-mobile-film="../assets/kir-program-20261223-mobile.mp4"' in program
+assert 'href="../assets/kir-program-20261223.mp4"' in program
+print("PASS: local program/accordina assets and all silent-banner source variants are present")

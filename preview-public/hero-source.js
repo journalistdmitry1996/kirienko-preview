@@ -22,7 +22,8 @@
     const previous=video.currentTime;
     const wasPlaying=!video.paused;
     if(video.currentSrc===target&&video.hasAttribute('src'))return;
-    if(video.dataset.poster)video.poster=video.dataset.poster;
+    const poster=selected.source.dataset.poster||video.dataset.poster;
+    if(poster)video.poster=poster;
     video.src=target;
     if(previous>0||wasPlaying){
       video.addEventListener('loadedmetadata',()=>{
