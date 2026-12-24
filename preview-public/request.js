@@ -103,15 +103,17 @@
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[data-request], a[href="#cooperation"]');
     if (!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (dialog.open) { event.preventDefault(); return; }
+    const kind = Object.prototype.hasOwnProperty.call(titles, link.dataset.request) ? link.dataset.request : 'other';
+    try {
+      reset();
+      dialog.querySelector('#request-kind').value = kind;
+      dialog.querySelector('#request-title').textContent = titles[kind];
+      dialog.showModal();
+    } catch { return; }
     event.preventDefault();
     event.stopPropagation();
-    if (dialog.open) return;
-    reset();
-    const kind = Object.hasOwn(titles, link.dataset.request) ? link.dataset.request : 'other';
     opener = link;
-    dialog.querySelector('#request-kind').value = kind;
-    dialog.querySelector('#request-title').textContent = titles[kind];
-    dialog.showModal();
     dialog.scrollTop = 0;
     dialog.querySelector('.request-close').focus({preventScroll:true});
     prepare();

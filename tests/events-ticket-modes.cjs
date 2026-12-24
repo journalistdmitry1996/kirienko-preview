@@ -14,7 +14,7 @@ class Element {
 class DateFixture extends Date {
   constructor(...args){super(...(args.length?args:['2026-12-21T12:00:00Z']))}
 }
-const selectors=['showcase-events','events-results','events-city','events-city-menu','events-city-options','events-city-empty','events-filters','events-archive','events-count','next-live','next-live-headline'];
+const selectors=['showcase-events','events-results','events-city','events-city-menu','events-city-options','events-city-empty','events-filters','events-count','next-live','next-live-headline'];
 const ids=Object.fromEntries(selectors.map(key=>[key,new Element('div')]));
 const ctx={window:{},document:{getElementById:key=>ids[key],createElement:tag=>new Element(tag)},Intl,Date:DateFixture,URL,Blob};
 vm.createContext(ctx);
@@ -38,7 +38,9 @@ const checkout=row=>primary(row)&&child(primary(row),'concert-ticket');
 assert.equal(rows.length,7);
 for(let i=0;i<3;i++) {
   assert.equal(rows[i].children[0].children[1].textContent,'марта 2027');
-  assert.equal(rows[i].children[1].children[0].textContent,'Билеты продаются офлайн');
+  assert(!child(info(rows[i]),'concert-status'), 'offline is not a warning badge');
+  const mode=child(info(rows[i]),'concert-purchase-mode');
+  assert.equal(mode.textContent,'Билеты в кассе площадки');
   assert(!checkout(rows[i]));
   const summary=rows[i].children[1].children.find(x=>x.className==='concert-description');
   assert.match(summary.textContent,new RegExp(['Конош','Березник','Шенкурск'][i]));
@@ -54,7 +56,10 @@ for(let i=0;i<3;i++) {
   assert.equal(cash.children[1].hidden,false);
   assert.match(cash.children[1].textContent,/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/);
   const secondary=child(info(rows[i]),'concert-secondary');
-  assert(!child(secondary,'concert-poster'), 'no modal support must never navigate away');
+  const poster=child(secondary,'concert-poster');
+  assert.equal(poster.textContent,'О концерте');
+  assert.equal(poster.target,'_blank');
+  assert.equal(poster.rel,'noopener noreferrer');
   const calendar=child(secondary,'concert-calendar'), url=new URL(calendar.href);
   assert.equal(url.origin,'https://calendar.google.com');
   assert.equal(url.pathname,'/calendar/r/eventedit');
@@ -67,7 +72,7 @@ for(let i=0;i<3;i++) {
 }
 assert.equal(checkout(rows[3]).href,ticket);
 assert.equal(checkout(rows[4]).href,ticket);
-assert.equal(rows[4].children[1].children[0].textContent,'Билеты онлайн и офлайн');
+assert.equal(child(info(rows[4]),'concert-status').textContent,'Билеты онлайн и офлайн');
 assert.equal(child(info(rows[4]),'concert-ticket-note').textContent,'Пример: касса');
 assert(!checkout(rows[5]));
 assert(!checkout(rows[6]));
@@ -89,15 +94,8 @@ assert.equal(ids['events-results'].children.length,7);
 assert.equal(options()[0].textContent,'Все города');
 query('озер');
 assert.equal(options().length,0);
-ids['events-archive'].checked=true;ids['events-archive'].events.change();
-query('озер');
-assert.equal(options()[0].textContent,'Озёрск');
-options()[0].events.click();
-assert.equal(cityField.value,'Озёрск');
-assert.equal(ids['events-results'].children.length,1);
-ids['events-archive'].checked=false;ids['events-archive'].events.change();
-assert.equal(cityField.value,'');
-assert.equal(ids['events-results'].children.length,7);
+assert.equal(ids['events-results'].children.length,7, 'past dates never return');
+assert(!ids['events-archive']);
 assert.match(ids['next-live-headline'].textContent,/Коноша/);
 console.log('PASS: offline, Intickets and mixed tickets; invalid URLs suppressed; city filter.');
 

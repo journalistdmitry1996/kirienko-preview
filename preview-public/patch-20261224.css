@@ -1,0 +1,45 @@
+/* 24 Dec approved shared header and content refinements. */
+.route-page .header-actions{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+.route-page .header .header-ticket,.route-page .header .header-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;margin:0;border:1px solid var(--gold);font-family:var(--sans);font-size:13px;font-weight:650;line-height:1.15;white-space:nowrap;text-decoration:none;letter-spacing:0}
+.route-page .header .header-ticket{color:#fff6e7;background:var(--madder,#9b3e2c);border-color:var(--madder-light,#ca8064)}
+.route-page .header .header-cta{background:transparent;color:var(--paper);border-color:var(--gold)}
+.route-page .header .header-ticket:hover,.route-page .header .header-cta:hover{background:#733329;color:#fff6e7;border-color:#bd775f}
+.route-page .header .header-ticket:focus-visible,.route-page .header .header-cta:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html[data-theme="light"] .route-page .header .header-ticket{background:#773039;color:#fff6e7;border-color:#773039}
+html[data-theme="light"] .route-page .header .header-cta{background:transparent;color:var(--paper);border-color:var(--gold)}
+@media(max-width:1650px){.route-page.route-js .header .section-switcher>.menu-toggle{display:block;order:0;min-width:44px;min-height:44px}.route-page.route-js .header .section-switcher .nav{display:none;position:absolute;top:100%;left:0;right:0;width:100%;box-sizing:border-box;background:var(--ink);padding:14px 6%;flex-direction:column;align-items:stretch;max-height:70vh;overflow-y:auto}.route-page.route-js .header .section-switcher .nav.open{display:flex}.route-page .winter-toggle-header{display:none}.route-page .winter-toggle-menu{display:inline-flex;align-self:flex-start}}
+@media(max-width:700px){
+ .route-page>.header{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"brand switch theme" "actions actions actions";justify-content:stretch;gap:4px 8px;height:auto;min-height:0;padding:5px 3% 8px;box-sizing:border-box}
+ .route-page .header>.brand{grid-area:brand;min-width:0;overflow:hidden}.route-page .header>.section-switcher{grid-area:switch;margin:0;gap:3px;justify-self:end}.route-page .header>.theme-toggle{grid-area:theme;width:40px;min-height:44px;justify-self:end}
+ .route-page .header>.header-actions{grid-area:actions;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;width:100%;margin:0}
+ .route-page .header .header-ticket,.route-page .header .header-cta{min-height:44px;font-size:12px;padding:7px 4px;width:100%}.route-page .header .header-cta span{display:none}
+ .route-page .header .brand-logo-ink{width:clamp(54px,17vw,80px)}
+ .route-page .header .section-switcher > .arrow-btn,.route-page.route-js .header .section-switcher>.menu-toggle{width:36px;min-width:36px;padding:0}
+ .route-page:not(.route-js)>.header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand theme" "actions actions" "switch switch"}.route-page:not(.route-js) .header>.section-switcher{width:100%;justify-content:space-between;flex-wrap:wrap;justify-self:stretch}.route-page:not(.route-js) .header .section-switcher .nav{position:static;display:flex;width:100%;flex-wrap:wrap}
+}
+@media(max-width:400px){.route-page .header .brand-name{display:none}.route-page .header .brand-logo-ink{width:clamp(62px,20vw,80px)}}
+/* The headline and text are readable without modern color syntax. */
+@supports not (color: oklch(50% 0 0)){
+ :root:not([data-theme="light"]){--ink:#1b1412;--paper:#f5ead9;--gold:#d7b68b;--line:#6e5142;--madder:#9e3c2b;--madder-light:#d98670;--concert-surface:#30231e;--concert-border:#755f51}
+ .route-page .hero h1,.route-page .page-copy h1,.route-page .bio-intro h1{color:var(--paper)}
+ .route-page .inner-page:after{background:linear-gradient(90deg,#1b1412f5,#1b1412dc 55%,#1b141288),linear-gradient(0deg,var(--ink),transparent 45%)}
+ .route-page .hero .hero-shade{background:linear-gradient(90deg,#1b1412ee,#1b1412aa 42%,transparent 90%),linear-gradient(0deg,var(--ink),transparent 30%)}
+ .route-page .bio-story{background:var(--ink)}.route-page .bio-chapter p,.route-page .bio-repertoire ul,.route-page .bio-accordina p{color:var(--paper)}
+}
+.route-page .bio-intro .bio-full-copy{max-width:58ch;font-size:clamp(15px,1.22vw,18px);line-height:1.58;color:var(--paper)}
+.route-page .bio-intro .bio-full-copy p{font:inherit;line-height:inherit;margin:0 0 .8em;color:inherit;max-width:none}
+.route-page .bio-intro .bio-full-copy p:last-child{margin-bottom:0}
+.route-page .bio-intro .bio-listen.button{margin-top:18px;min-height:44px;padding:10px 16px;text-decoration:none;color:#fff6e7;white-space:normal;line-height:1.2}
+.route-page .bio-hero-grid{padding-block:clamp(40px,6vw,96px)}
+.route-page .bio-chapter-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.route-page .bio-more{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:650;text-decoration:underline;text-underline-offset:4px}.route-page .bio-more:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.route-page #biography,.route-page #accordina,.route-page #cooperation{scroll-margin-top:125px}
+@media(max-width:760px){.route-page .bio-hero-grid{padding-block:calc(var(--bio-scene-height) - 47px) 46px}.route-page .bio-intro .bio-full-copy{font-size:16px!important}.route-page .bio-hero-grid .bio-intro>*{max-width:100%}.route-page .bio-intro .bio-listen.button{max-width:100%}}
+.route-page .concert-info .concert-purchase-mode{color:var(--gold);font-size:12px;font-weight:600;margin:6px 0 10px}
+html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:#634941}
+.route-page .events-fallback-note{font-size:12px;color:var(--gold)}
+.route-page .concert-actions .concert-poster{min-height:44px}
+/* No-JS fallback remains reachable even if browser scripts fail. */
+.route-page:not(.route-js) .events-results{max-height:none;overflow:visible}
+
+@media(min-width:701px) and (max-width:1650px){.route-page:not(.route-js)>.header{height:auto;min-height:78px;flex-wrap:wrap;gap:8px}.route-page:not(.route-js) .header>.section-switcher{width:100%;order:4;flex-wrap:wrap;margin:0}.route-page:not(.route-js) .header .section-switcher .nav{display:flex;position:static;width:auto;flex-wrap:wrap;padding:6px 0}}
+@media(max-width:700px){body[data-route="home"] .hero.active{min-height:calc(100svh - 183px)}}

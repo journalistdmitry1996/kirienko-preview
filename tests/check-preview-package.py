@@ -108,3 +108,22 @@ assert "data-studio-wave-progress" in studio
 assert "data-film-manual" not in (root/"media"/"index.html").read_text()
 
 event_calendars(root)
+
+# Dec 24 acceptance: shared path, private contact removed, functional no-JS afisha.
+for page in pages:
+    page_html=(root/page/"index.html").read_text(encoding="utf8")
+    assert page_html.count('class="header-ticket"')==1, page
+    prefix="./" if page=="" else "../"
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/"' in page_html, page
+    assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
+footer=(root/"footer.js").read_text(encoding="utf8")
+assert not re.search(r'https://t\.me/\+\d{10,}',footer)
+assert 'Object.hasOwn(' not in (root/"events.js").read_text()
+assert 'Object.hasOwn(' not in (root/"request.js").read_text()
+event_html=(root/"events"/"index.html").read_text(encoding="utf8")
+assert 'Показать прошедшие' not in event_html and 'events-archive' not in event_html
+assert event_html.count('class="concert-item"')==3
+assert 'О концерте' in event_html and 'Билеты в кассе площадки' in event_html
+assert 'от популярных мелодий' in (root/"content-data.js").read_text(encoding="utf8")
+assert 'от народных мелодий' not in (root/"content-data.js").read_text(encoding="utf8")
+print("PASS: shared ticket CTA, private phone link removed, fallback contacts and current events")

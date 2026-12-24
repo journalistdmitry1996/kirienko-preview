@@ -4,7 +4,6 @@ const panel=document.getElementById('showcase-events');
 const results=document.getElementById('events-results');
 const city=document.getElementById('events-city');
 const filters=document.getElementById('events-filters');
-const archive=document.getElementById('events-archive');
 const count=document.getElementById('events-count');
 const spotlight=document.getElementById('next-live');
 const headline=document.getElementById('next-live-headline');
@@ -44,9 +43,10 @@ function openPoster(trigger,e){
  if(boxOffice)phone.replaceChildren(cashControl(e,true));else phone.replaceChildren();
  feedback.textContent='Загружаем афишу…';feedback.hidden=false;img.hidden=true;
  img.alt='Афиша концерта: '+e.city+', '+dateLabel(e);
- try{posterViewer.showModal()}catch{return}
+ try{posterViewer.showModal()}catch{return false}
  posterOpener=trigger;
  img.src='../assets/'+e.poster;
+ return true;
 }
 
 const statuses={on_sale:'Билеты в продаже',planned:'Анонс',sold_out:'Аншлаг',postponed:'Перенесён',cancelled:'Отменён',completed:'Завершён'};
@@ -61,7 +61,7 @@ function urlAllowed(value){
 }
 // Keep the children's fare label with the visible space after the adult fare.
 const formatTicketNote=note=>note.replace(/(\d\s*₽,)[ \t\u00a0]*(?=детский(?:\s|$))/giu,'$1\u00a0');
-function validate(e){if(!e||typeof e!=='object'||typeof e.id!=='string'||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))return null;const d=new Date(e.date+'T12:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==e.date)return null;return {id:String(e.id).slice(0,60),title:typeof e.title==='string'?e.title.slice(0,150):'Концерт',city:typeof e.city==='string'?e.city.slice(0,80):'',venue:typeof e.venue==='string'?e.venue.slice(0,160):'',date:e.date,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time||'')?e.time:'',status:Object.hasOwn(statuses,e.status)?e.status:'planned',ticketMode:['offline','both'].includes(e.ticketMode)?e.ticketMode:'online',ticketUrl:e.ticketMode==='offline'?null:urlAllowed(e.ticketUrl||''),ticketNote:typeof e.ticketNote==='string'?formatTicketNote(e.ticketNote.trim().slice(0,160)):'',ticketPhone:typeof e.ticketPhone==='string'&&/^\+7\d{10}$/.test(e.ticketPhone)?e.ticketPhone:'',poster:typeof e.poster==='string'&&/^kir-poster-[a-z0-9-]{1,55}\.webp$/.test(e.poster)?e.poster:'',description:typeof e.description==='string'?e.description.slice(0,600):'',ageRating:['0+','6+','12+','16+','18+'].includes(e.ageRating)?e.ageRating:''};}
+function validate(e){if(!e||typeof e!=='object'||typeof e.id!=='string'||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))return null;const d=new Date(e.date+'T12:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==e.date)return null;return {id:String(e.id).slice(0,60),title:typeof e.title==='string'?e.title.slice(0,150):'Концерт',city:typeof e.city==='string'?e.city.slice(0,80):'',venue:typeof e.venue==='string'?e.venue.slice(0,160):'',date:e.date,time:/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time||'')?e.time:'',status:Object.prototype.hasOwnProperty.call(statuses,e.status)?e.status:'planned',ticketMode:['offline','both'].includes(e.ticketMode)?e.ticketMode:'online',ticketUrl:e.ticketMode==='offline'?null:urlAllowed(e.ticketUrl||''),ticketNote:typeof e.ticketNote==='string'?formatTicketNote(e.ticketNote.trim().slice(0,160)):'',ticketPhone:typeof e.ticketPhone==='string'&&/^\+7\d{10}$/.test(e.ticketPhone)?e.ticketPhone:'',poster:typeof e.poster==='string'&&/^kir-poster-[a-z0-9-]{1,55}\.webp$/.test(e.poster)?e.poster:'',description:typeof e.description==='string'?e.description.slice(0,600):'',ageRating:['0+','6+','12+','16+','18+'].includes(e.ageRating)?e.ageRating:''};}
 const events=window.__SITE_EVENTS__;
 const safeEvents=(Array.isArray(events)?events:[]).slice(0,1000).map(validate).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));
 const now=new Date();const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -115,22 +115,24 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  const body=el('div','concert-info');
  const active=e.date>=today&&['on_sale','planned'].includes(e.status);
  let badge=statuses[e.status];
- if(active&&e.ticketMode==='offline')badge='Билеты продаются офлайн';
+ if(active&&e.ticketMode==='offline')badge='';
  else if(active&&e.ticketMode==='both')badge=e.status==='planned'?'Анонс · онлайн и офлайн':(e.ticketUrl?'Билеты онлайн и офлайн':'Билеты офлайн · ссылка уточняется');
  else if(e.status==='on_sale'&&!e.ticketUrl)badge='Ссылка на билеты уточняется';
- body.append(el('span','concert-status',badge),el('h3',null,e.title),el('p','concert-venue',[e.city,e.venue,e.time,e.ageRating].filter(Boolean).join(' · ')));
+ if(badge)body.append(el('span','concert-status',badge));
+ body.append(el('h3',null,e.title),el('p','concert-venue',[e.city,e.venue,e.time,e.ageRating].filter(Boolean).join(' · ')));
 
  // The first sentence of the published cash notice contains the confirmed price.
  const price=active&&e.ticketNote.match(/^Билеты в кассе: [^.]+\./u)?.[0];
  const note=price?e.ticketNote.slice(price.length).trim():active?e.ticketNote:'';
  if(price)body.append(el('p','concert-price',price));
+ if(active&&e.ticketMode==='offline')body.append(el('p','concert-purchase-mode','Билеты в кассе площадки'));
  const primary=el('div','concert-actions concert-primary');
  if(e.ticketUrl&&e.date>=today&&e.status==='on_sale'){const link=el('a','concert-ticket','Билеты в Intickets ↗');link.href=e.ticketUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Купить билеты: ${e.title} (Intickets, откроется в новой вкладке)`);primary.append(link)}
  if(active&&e.ticketPhone&&['offline','both'].includes(e.ticketMode))primary.append(cashControl(e));
  const actions=el('div','concert-actions concert-secondary');
  const calendar=active?calendarControl(e):null;
  if(calendar)actions.append(calendar);
- if(e.poster&&posterViewer){const poster=el('button','concert-poster','Смотреть афишу');poster.type='button';poster.setAttribute('aria-label',`Смотреть афишу: ${e.city}, ${dateLabel(e)}`);poster.setAttribute('aria-haspopup','dialog');poster.addEventListener('click',()=>openPoster(poster,e));actions.append(poster)}
+ if(e.poster){const poster=el('a','concert-poster','О концерте');poster.href='../assets/'+e.poster;poster.target='_blank';poster.rel='noopener noreferrer';poster.setAttribute('aria-label',`О концерте: ${e.city}, ${dateLabel(e)}`);if(posterViewer){poster.setAttribute('aria-haspopup','dialog');poster.addEventListener('click',event=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return; if(openPoster(poster,e))event.preventDefault()});}actions.append(poster)}
 
  if(primary.children.length)body.append(primary);
  if(actions.children.length)body.append(actions);
@@ -138,7 +140,7 @@ function entry(e){const item=el('article','concert-item');const when=el('div','c
  if(e.description)body.append(el('p','concert-description',e.description));
  item.append(when,body);return item}
 function countText(n){const mod100=n%100,mod10=n%10;return `${n} ${mod100>=11&&mod100<=14?'событий':mod10===1?'событие':mod10>=2&&mod10<=4?'события':'событий'}`}
-const currentEvents=()=>safeEvents.filter(e=>archive.checked||e.date>=today);
+const currentEvents=()=>safeEvents.filter(e=>e.date>=today);
 let chosenCity='';
 function render(){
  results.replaceChildren();
@@ -212,12 +214,9 @@ function initCityFilter(){
    event.preventDefault();choose(choices[active<0?0:active]);
   }
  });
- archive.addEventListener('change',()=>{
-  if(chosenCity&&!cities().includes(chosenCity))chosenCity='';
-  close();render();
- });
 }
-if(panel&&results&&city&&filters&&archive&&count&&safeEvents.length){filters.hidden=false;initCityFilter()}
+if(panel&&results&&city&&filters&&count&&safeEvents.length){filters.hidden=false;initCityFilter()}
+if(spotlight)spotlight.hidden=true;
 const nearest=safeEvents.find(e=>e.date>=today&&!['cancelled','completed','postponed'].includes(e.status));if(nearest&&spotlight&&headline){spotlight.hidden=false;headline.textContent=`${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(nearest.date+'T12:00:00'))} · ${nearest.city} · ${nearest.title}`;}
-if(panel&&results&&city&&filters&&archive&&count)render();
+if(panel&&results&&city&&filters&&count)render();
 })();
