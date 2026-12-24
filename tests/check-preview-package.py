@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-qa-r4"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-hero-r5"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -129,12 +129,12 @@ assert 'от народных мелодий' not in (root/"content-data.js").re
 print("PASS: shared ticket CTA, private phone link removed, fallback contacts and current events")
 
 # Dec 24 media pass: verify all local files as committed; preserve disabled intake.
-media_patch=('kir-accordina-ozera.jpg','kir-accordina-ozera.mp4','kir-accordina-perfect.jpg','kir-accordina-perfect.mp4','kir-hero-20261224-desktop.mp4','kir-hero-20261224-desktop.webp','kir-hero-20261224-fold.mp4','kir-hero-20261224-fold.webp','kir-hero-20261224-mobile.mp4','kir-hero-20261224-mobile.webp','kir-program-20261223-mobile.mp4','kir-program-20261223.mp4','kir-program-20261223.webp')
+media_patch=('kir-accordina-ozera.jpg','kir-accordina-ozera.mp4','kir-accordina-perfect.jpg','kir-accordina-perfect.mp4','kir-hero-20261224-r2-desktop.mp4','kir-hero-20261224-r2-desktop.webp','kir-hero-20261224-r2-fold.mp4','kir-hero-20261224-r2-fold.webp','kir-hero-20261224-r2-mobile.mp4','kir-hero-20261224-r2-mobile.webp','kir-program-20261223-mobile.mp4','kir-program-20261223.mp4','kir-program-20261223.webp')
 for name in media_patch:
     assert 0<(root/"assets"/name).stat().st_size<100*1024*1024,name
 home=(root/"index.html").read_text(encoding="utf8")
 for key in ("desktop","mobile","fold"):
-    assert f'data-src="./assets/kir-hero-20261224-{key}.mp4" data-poster="./assets/kir-hero-20261224-{key}.webp"' in home
+    assert f'data-src="./assets/kir-hero-20261224-r2-{key}.mp4" data-poster="./assets/kir-hero-20261224-r2-{key}.webp"' in home
 about=(root/"about"/"index.html").read_text(encoding="utf8")
 assert about.count('class="bio-accordina-video"')==2
 for key in ("perfect","ozera"):
@@ -149,11 +149,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261225-qa-r4"' in html
+    assert 'name="kir-preview-revision" content="20261225-hero-r5"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261225-qa-r4"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261225-hero-r5"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.

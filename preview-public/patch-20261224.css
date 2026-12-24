@@ -45,9 +45,9 @@ html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:
 @media(max-width:700px){body[data-route="home"] .hero.active{min-height:calc(100svh - 183px)}}
 
 /* 24 Dec media pass: silent banner variants and local accordina recordings. */
-.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-desktop.webp");background-size:cover;background-position:50% 50%}
-@media(max-width:760px),(orientation:portrait) and (max-width:1024px){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-mobile.webp");background-position:center}}
-@media(min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-fold.webp");background-position:center}}
+.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-desktop.webp");background-size:cover;background-position:50% 50%}
+@media(max-width:760px),(orientation:portrait) and (max-width:1024px){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-mobile.webp");background-position:center}}
+@media(min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-fold.webp");background-position:center}}
 .route-page .bio-accordina-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .route-page .bio-accordina-video{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:44px;padding-bottom:6px;border:1px solid var(--line);color:var(--paper);text-decoration:none}
 .route-page .bio-accordina-video:hover{border-color:var(--gold);text-decoration:none}
