@@ -97,3 +97,45 @@ html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:
  html[data-winter-available] .route-page>.header{grid-template-columns:minmax(0,1fr) auto 40px 36px;grid-template-areas:"brand switch theme winter" "actions actions actions actions";gap:4px 5px}
  .route-page .header>.winter-toggle-header:not([hidden]){grid-area:winter;width:36px;min-height:44px;justify-self:end}
 }
+
+/* Winter garland: static thread of the site's double-diamond folk weave.
+   No event targets, layout shim, motion or ornament beyond the header. */
+html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{
+  --kir-winter-weave:url('assets/winter-garland.svg');
+  --kir-winter-drop:url('assets/winter-garland-drop.svg');
+  padding-top:8px;
+}
+html[data-theme="light"][data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{
+  --kir-winter-weave:url('assets/winter-garland-light.svg');
+  --kir-winter-drop:url('assets/winter-garland-drop-light.svg');
+}
+html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before,
+html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{
+  content:"";display:block;position:absolute;pointer-events:none;user-select:none;
+  inset-inline:0;z-index:0;
+}
+html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before{
+  inset-block-start:0;height:8px;
+  background:var(--kir-winter-weave) center top / 64px 8px repeat-x;
+}
+html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{
+  inset-block-start:7px;height:28px;
+  background-image:var(--kir-winter-drop),var(--kir-winter-drop);
+  background-position:left top,right top;background-size:8px 28px;background-repeat:no-repeat;
+}
+@media(max-width:700px){
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header{padding-top:8px}
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before{height:6px;background-size:48px 6px}
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{inset-block-start:5px;height:21px;background-size:6px 21px}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::before,
+  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .header::after{display:none}
+}
+
+/* Events use the document scroll, never a nested result scroller. */
+.route-page[data-route="events"] .events-results{max-height:none;overflow:visible;scrollbar-width:auto}
+
+/* Optically align the artist name with the lettering in the logo, not the symbol above it. */
+.route-page .section-controls .footer-brand-name{transform:translateY(9px)}
+@media(max-width:700px){.route-page .section-controls .footer-brand-name{transform:translateY(clamp(6px,2.1vw,8px))}}
