@@ -10,15 +10,15 @@
 .legal-document code{overflow-wrap:anywhere}
 @media(max-width:540px){.legal-facts{grid-template-columns:1fr;gap:3px}.legal-facts dd+dt{margin-top:8px}}
 
-/* Match the upper-right site control and keep it reachable when reading long documents. */
-.legal-document .theme-toggle {
-  position:fixed; inset-block-start:17px; inset-inline-end:3%;
-  margin:0; z-index:20; background:var(--ink);
+/* B06. A single accessible legal toolbar: return link left, controls right. */
+.legal-document .legal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:0 20px;min-width:0}
+.legal-document .legal-back{display:inline-flex;align-items:center;min-height:44px;min-width:0;max-width:none;line-height:1.35}
+.legal-document .legal-controls{display:flex;flex:none;align-items:center;gap:6px}
+.legal-document .legal-controls .theme-toggle:not([hidden]),.legal-document .winter-toggle-legal:not([hidden]){
+ position:static;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ margin:0;width:44px;height:44px;min-height:44px;padding:0;flex:none;background:transparent;
 }
-.legal-document .legal-back {display:inline-block;max-width:calc(100% - 56px)}
-.legal-document .winter-toggle-legal-row {margin-inline-start:0}
-@media(max-width:760px) {
-  .legal-document .theme-toggle {
-    inset-block-start:10px; width:36px;
-  }
-}
+.legal-document .winter-toggle-legal-row{display:inline-flex;flex:none;margin:0;align-items:center}
+.legal-document .winter-toggle-legal-row:has(.winter-toggle[hidden]){display:none}
+.legal-document .winter-toggle-legal .winter-toggle-text{display:none}
+@media(max-width:760px){.legal-document .legal-toolbar{gap:8px;margin-block-end:15px}.legal-document .legal-back{font-size:13px;overflow-wrap:anywhere}}

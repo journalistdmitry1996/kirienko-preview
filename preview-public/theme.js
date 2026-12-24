@@ -565,3 +565,60 @@
   window.addEventListener('kir:trafficchange',sync);
   watch(motion,sync); watch(narrow,resize); watch(fine,clearPointer);
 })();
+
+
+// Winter garland follows the active desktop navigation item; one static decorative SVG.
+// Its geometry is derived from the active link's real text bounds, never from a guessed width.
+(() => {
+ 'use strict';
+ const root=document.documentElement, ns='http://www.w3.org/2000/svg';
+ let svg,head,frame=0,signature='';
+ const activeSelector='.section-switcher .nav a[aria-current="page"],.section-switcher .nav a.current';
+ const node=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(parent)parent.append(n);return n;};
+ const remove=()=>{svg?.remove();svg=null;head?.classList.remove('kir-garland-guided');signature='';};
+ function update(){
+  frame=0;
+  if(!root.hasAttribute('data-winter-garland')||root.dataset.trafficMode==='economy'||!head||innerWidth<1280){remove();return;}
+  const link=head.querySelector(activeSelector);
+  if(!link||!link.getClientRects().length||getComputedStyle(link).visibility==='hidden'){remove();return;}
+  const header=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(link);
+  const t=range.getBoundingClientRect(),w=header.width,h=header.height,base=h-19,
+  x1=t.left-header.left-3,x2=t.right-header.left+3,y=Math.max(4,t.top-header.top-6),floor=t.bottom-header.top;
+  if(w<1280||x1<16||x2>w-16||base-floor<8||y<3||x2-x1<18){remove();return;}
+  const key=[w,h,x1,x2,y,floor].map(x=>x.toFixed(1)).join('|');
+  if(svg&&signature===key)return;
+  signature=key;
+  if(!svg){svg=node('svg',{class:'kir-garland-guide','aria-hidden':'true',focusable:'false'},head);head.classList.add('kir-garland-guided');}
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
+  // Two separately phase-shifted smooth lines. The U-rise hugs the outside of the active label.
+  const make=(shift,cls)=>{
+   const b=base+shift, L=x1-shift*.35, R=x2+shift*.35,T=y-shift*.25;
+   let d='M 0 '+b, last=0,phase=0;
+   function run(end){while(end-last>1){const n=Math.min(34,end-last),sign=((phase++)%2?1:-1)*(shift<0?-1:1);d+=' Q '+(last+n*.5)+' '+(b+sign*2.8)+' '+(last+n)+' '+b; last+=n;}}
+   run(L-8);d+=' Q '+L+' '+b+' '+L+' '+(b-8)+' L '+L+' '+(T+5)+' Q '+L+' '+T+' '+(L+6)+' '+T;
+   last=L+6;const span=R-L-12;d+=' Q '+(L+6+span*.25)+' '+(T-1.1)+' '+(L+6+span*.5)+' '+T+' Q '+(L+6+span*.75)+' '+(T+1.1)+' '+(R-6)+' '+T;
+   d+=' Q '+R+' '+T+' '+R+' '+(T+5)+' L '+R+' '+(b-8)+' Q '+R+' '+b+' '+(R+8)+' '+b;last=R+8;run(w);
+   return node('path',{d,class:cls,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},svg);
+  };
+  const a=make(-1.5,'kir-garland-wire-a'),b=make(1.5,'kir-garland-wire-b');
+  [a,b].forEach((wire,wi)=>{
+   const len=wire.getTotalLength();
+   for(let s=wi?28:14,i=0;s<len-8;s+=wi?62:66,i++){
+    const q=wire.getPointAtLength(s),p=wire.getPointAtLength(Math.min(len,s+2));
+    if(Math.abs(p.y-q.y)>1.5)continue;
+    const upper=q.y<y+4&&q.x>x1+7&&q.x<x2-7;
+    if(!upper&&q.y<base-4)continue;
+    if(upper&&q.y<9)continue;
+    const g=node('g',{transform:'translate('+q.x+' '+q.y+')'+(upper?' rotate(180)':''),class:'kir-garland-lamp '+(['gold','red','ivory'][(i+wi)%3])},svg);
+    node('ellipse',{cx:0,cy:6,rx:5.7,ry:5.7,class:'kir-garland-halo'},g);
+    node('rect',{x:-1.5,y:0,width:3,height:2,rx:.4,class:'kir-garland-cap'},g);
+    node('path',{d:'M-1.3 1.7C-4 4 -3.6 7.5 -1.7 8.5Q0 9.8 1.7 8.5C3.6 7.5 4 4 1.3 1.7Z',class:'kir-garland-glass'},g);
+    node('path',{d:'M-1.8 3.7Q-2.5 4.8 -2 5.8',class:'kir-garland-glint',fill:'none','stroke-linecap':'round'},g);
+   }
+  });
+  svg.dataset.textBox=[t.left-header.left,t.top-header.top,t.right-header.left,t.bottom-header.top].join(',');
+ }
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+ const start=()=>{head=document.querySelector('.route-page > .header');if(!head)return;new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-winter-garland','data-traffic-mode']});if(window.ResizeObserver)new ResizeObserver(schedule).observe(head);window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);document.fonts?.ready.then(schedule);schedule();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();

@@ -32,7 +32,7 @@ for html in sorted(ROOT.rglob("*.html")):
     if new != old:
         changed.append(str(html.relative_to(ROOT)))
         if args.write:
-            html.write_text(new, encoding="utf8")
+            html.write_text(new, encoding="utf8", newline="\n")
 assert seen == TRACKED, f"Unreferenced tracked assets: {TRACKED-seen}"
 if changed and not args.write:
     raise SystemExit("Stale CSS/JS references (run with --write): " + ", ".join(changed))

@@ -1,8 +1,10 @@
 const {readFileSync}=require('node:fs');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const src=readFileSync(require('node:path').join(__dirname,'..','preview-public','theme.js'),'utf8').split('\n\n(() => {').at(-1);
-const js='(() => {'+src;
+const full=readFileSync(require('node:path').join(__dirname,'..','preview-public','theme.js'),'utf8');
+const start=full.lastIndexOf('(() => {',full.indexOf("const snowKey = 'kirienko-winter-off'"));
+const end=full.indexOf('\n// Winter garland follows',start);
+const js=full.slice(start,end<0?undefined:end);
 function harness({m=11,d=26,reduced=false,mobile=false,withFooter=true}={}) {
   let now = new Date(2026,m,d,12), frameCount=0, currentId=0, time=0, timerCount=0;
   class FakeDate extends Date {constructor(...p){super(...(p.length?p:[now]));}}
@@ -15,7 +17,7 @@ function harness({m=11,d=26,reduced=false,mobile=false,withFooter=true}={}) {
     remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);},
     insertBefore(n,ref){n.parent=this;this.children.splice(this.children.indexOf(ref),0,n);},
     classList:{add(){}}, setPointerCapture(){},
-    setAttribute(k,v){this.attributes[k]=v;if(k==='class')this.className=v;}, addEventListener(k,f){this.callbacks[k]=f;},
+    setAttribute(k,v){this.attributes[k]=v;if(k==='class')this.className=v;}, removeAttribute(k){delete this.attributes[k]}, toggleAttribute(k,on){if(on)this.attributes[k]='';else delete this.attributes[k]}, addEventListener(k,f){this.callbacks[k]=f;},
     querySelector(s){return this.children.flatMap(n=>[n,n.querySelector(s)]).find(n=>n&&'.'+n.className===s);},
     getBoundingClientRect(){return {left:5,right:95,top:66,bottom:166,width:350,height:100};},
     getContext(){return ctx;}

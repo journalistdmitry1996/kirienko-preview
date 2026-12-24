@@ -24,7 +24,7 @@ for page in pages:
 for file in attachments:
     assert (root/"assets"/file).stat().st_size>0,file
 assert (root/"robots.txt").is_file()
-assert re.search(r"Disallow:\s*/", (root/"robots.txt").read_text())
+assert re.search(r"Disallow:\s*/", (root/"robots.txt").read_text(encoding="utf8"))
 assert re.search(r'href="/kirienko-preview/"', (root/"404.html").read_text(encoding="utf8"))
 for path in ["privacy.html","cookies.html","legal.html","consent.html","terms.html"]:
     content=(root/path).read_text(encoding="utf8")
@@ -105,7 +105,7 @@ print("PASS: photo gallery and testimonial clips use optimized local media")
 
 assert re.search(r'class="studio-wave-seek" type="range"[^>]+aria-label="[^"]+"', studio)
 assert "data-studio-wave-progress" in studio
-assert "data-film-manual" not in (root/"media"/"index.html").read_text()
+assert "data-film-manual" not in (root/"media"/"index.html").read_text(encoding="utf8")
 
 event_calendars(root)
 
@@ -114,12 +114,12 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-hero-r10"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-qa-r11"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
-assert 'Object.hasOwn(' not in (root/"events.js").read_text()
-assert 'Object.hasOwn(' not in (root/"request.js").read_text()
+assert 'Object.hasOwn(' not in (root/"events.js").read_text(encoding="utf8")
+assert 'Object.hasOwn(' not in (root/"request.js").read_text(encoding="utf8")
 event_html=(root/"events"/"index.html").read_text(encoding="utf8")
 assert 'Показать прошедшие' not in event_html and 'events-archive' not in event_html
 assert event_html.count('class="concert-item"')==3
@@ -129,12 +129,12 @@ assert 'от народных мелодий' not in (root/"content-data.js").re
 print("PASS: shared ticket CTA, private phone link removed, fallback contacts and current events")
 
 # Dec 24 media pass: verify all local files as committed; preserve disabled intake.
-media_patch=('kir-accordina-ozera.jpg','kir-accordina-ozera.mp4','kir-accordina-perfect.jpg','kir-accordina-perfect.mp4','kir-hero-20261225-r4-desktop.mp4','kir-hero-20261225-r4-desktop.webp','kir-hero-20261225-r4-fold.mp4','kir-hero-20261225-r4-fold.webp','kir-hero-20261225-r4-mobile.mp4','kir-hero-20261225-r4-mobile.webp','kir-program-20261223-mobile.mp4','kir-program-20261223.mp4','kir-program-20261223.webp')
+media_patch=('kir-accordina-ozera.jpg','kir-accordina-ozera.mp4','kir-accordina-perfect.jpg','kir-accordina-perfect.mp4','kir-hero-20261225-r41-desktop.mp4','kir-hero-20261225-r4-desktop.webp','kir-hero-20261225-r41-fold.mp4','kir-hero-20261225-r4-fold.webp','kir-hero-20261225-r41-mobile.mp4','kir-hero-20261225-r4-mobile.webp','kir-program-20261223-mobile.mp4','kir-program-20261223.mp4','kir-program-20261223.webp')
 for name in media_patch:
     assert 0<(root/"assets"/name).stat().st_size<100*1024*1024,name
 home=(root/"index.html").read_text(encoding="utf8")
 for key in ("desktop","mobile","fold"):
-    assert f'data-src="./assets/kir-hero-20261225-r4-{key}.mp4" data-poster="./assets/kir-hero-20261225-r4-{key}.webp"' in home
+    assert f'data-src="./assets/kir-hero-20261225-r41-{key}.mp4" data-poster="./assets/kir-hero-20261225-r4-{key}.webp"' in home
 about=(root/"about"/"index.html").read_text(encoding="utf8")
 assert about.count('class="bio-accordina-video"')==2
 for key in ("perfect","ozera"):
@@ -149,11 +149,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261225-hero-r10"' in html
+    assert 'name="kir-preview-revision" content="20261225-qa-r11"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261225-hero-r10"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261225-qa-r11"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.
@@ -165,3 +165,12 @@ assert ".route-page.route-js .header .section-switcher>.menu-toggle{display:none
 assert "transform:scaleX(0);opacity:0" in patch
 assert ".route-page .header>.winter-toggle-header:not([hidden]){display:inline-flex" in patch
 assert "data-winter-available" in (root/"theme.js").read_text(encoding="utf8")
+
+# R11 acceptance guard: no disallowed TV citation, one responsive event link, legal control bar.
+for page in root.rglob("*.html"):
+    text=page.read_text(encoding="utf8")
+    assert not re.search(r"Фактор[\s–—-]*[АA]",text,re.I),page
+assert home.count('id="next-live"')==1 and 'class="home-next-live-slot" hidden' in home
+for name in ("privacy","cookies","legal","consent","terms"):
+    h=(root/(name+".html")).read_text(encoding="utf8")
+    assert 'class="legal-toolbar"' in h and 'class="legal-controls"' in h and '#site-footer' in h

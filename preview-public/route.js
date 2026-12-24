@@ -22,6 +22,29 @@
   if(followLegacyRoute())return;
   window.addEventListener('hashchange',followLegacyRoute);
   document.body.classList.add('route-js');
+  // Keep a single live event link and its existing events.js updates. Move, never clone, on responsive changes.
+  if(document.body.dataset.route==='home'){
+    const card=document.getElementById('next-live'),slot=document.querySelector('.home-next-live-slot');
+    if(card&&slot){
+      const origin=card.parentNode,next=card.nextSibling;
+      const compact=matchMedia('(max-width:760px), (orientation:portrait) and (max-width:1024px), (min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3)');
+      const place=()=>{
+        if(compact.matches){slot.hidden=false;if(card.parentNode!==slot)slot.append(card);}
+        else {if(card.parentNode!==origin)origin.insertBefore(card,next);slot.hidden=true;}
+      };
+      place();
+      if(compact.addEventListener)compact.addEventListener('change',place);else compact.addListener(place);
+    }
+  }
+  // The sticky events promo must respect changing header height, including the seasonal border.
+  if(document.body.dataset.route==='events'){
+    const header=document.querySelector('.route-page>.header');
+    if(header){
+      const size=()=>document.documentElement.style.setProperty('--kir-sticky-header',header.getBoundingClientRect().height+'px');
+      size();window.addEventListener('resize',size,{passive:true});
+      if(window.ResizeObserver)new ResizeObserver(size).observe(header);
+    }
+  }
   let leaving=false, timer;
   function reset(){
     leaving=false;clearTimeout(timer);overlay.classList.remove('run');
