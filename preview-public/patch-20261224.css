@@ -45,9 +45,9 @@ html[data-theme="light"] .route-page .concert-info .concert-purchase-mode{color:
 @media(max-width:700px){body[data-route="home"] .hero.active{min-height:calc(100svh - 183px)}}
 
 /* 24 Dec media pass: silent banner variants and local accordina recordings. */
-.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-desktop.webp");background-size:cover;background-position:50% 50%}
-@media(max-width:760px),(orientation:portrait) and (max-width:1024px){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-mobile.webp");background-position:center}}
-@media(min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261224-r2-fold.webp");background-position:center}}
+.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261225-r3-desktop.webp");background-size:cover;background-position:50% 50%}
+@media(max-width:760px),(orientation:portrait) and (max-width:1024px){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261225-r3-mobile.webp");background-position:center}}
+@media(min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3){.route-page[data-route="home"] .hero .hero-image{background-image:url("assets/kir-hero-20261225-r3-fold.webp");background-position:center}}
 .route-page .bio-accordina-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .route-page .bio-accordina-video{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;min-height:44px;padding-bottom:6px;border:1px solid var(--line);color:var(--paper);text-decoration:none}
 .route-page .bio-accordina-video:hover{border-color:var(--gold);text-decoration:none}
@@ -139,3 +139,52 @@ html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page > .head
 /* Optically align the artist name with the lettering in the logo, not the symbol above it. */
 .route-page .section-controls .footer-brand-name{transform:translateY(9px)}
 @media(max-width:700px){.route-page .section-controls .footer-brand-name{transform:translateY(clamp(6px,2.1vw,8px))}}
+
+/* R3: protect the photographed upper edge and baked titles. The film is a
+   background on the opening screen, not an interactive second player. */
+.route-page[data-route="home"] .hero {background-color:var(--ink)}
+.route-page[data-route="home"] .hero .home-video {
+  object-fit:contain;object-position:right center;filter:none;
+}
+.route-page[data-route="home"] .hero .hero-image {
+  background-size:contain;background-repeat:no-repeat;background-position:right center;
+  background-color:var(--ink);
+}
+@media (min-width:761px) and (orientation:landscape), (min-width:1025px) {
+  .route-page[data-route="home"] .hero .hero-content {max-width:min(760px,40%)}
+  .route-page[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(90deg,#17100ff2 0%,#17100fa6 31%,transparent 51%);
+  }
+  html[data-theme="light"] .route-page[data-route="home"] .hero .hero-shade {
+    background:linear-gradient(90deg,#f0e3cb 0%,#f0e3cbf5 32%,#f0e3cbb3 41%,transparent 52%);
+  }
+}
+/* A short phone cannot fit a heading, two CTAs, the event card, a whole
+   performer and subtitles on top of one another. Give the background its own
+   noninteractive grid lane rather than trimming the artist or masking the menu. */
+@media (max-width:760px), (orientation:portrait) and (max-width:1024px) {
+  .route-page[data-route="home"] .hero.active {
+    grid-template:"copy" auto "film" minmax(0,auto) "utility" auto / minmax(0,1fr);
+    align-content:center;
+  }
+  .route-page[data-route="home"] .hero .hero-content {grid-area:copy;max-width:none;padding-bottom:12px}
+  .route-page[data-route="home"] .hero .hero-utility {grid-area:utility;padding-top:8px}
+  .route-page[data-route="home"] .hero .hero-image,
+  .route-page[data-route="home"] .hero .home-video {
+    grid-area:film;position:relative;inset:auto;display:block;
+    align-self:center;justify-self:center;width:100%;max-width:900px;height:auto;
+    aspect-ratio:3/2;object-fit:contain;object-position:center;
+    background-position:center;background-size:contain;background-repeat:no-repeat;
+  }
+  .route-page[data-route="home"] .hero .hero-image {z-index:-3}
+  .route-page[data-route="home"] .hero .home-video {z-index:-2}
+  .route-page[data-route="home"] .hero .hero-shade {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .route-page[data-route="home"] .hero .home-video {display:none}
+}
+/* Short landscape phones: allow the entire 3:2 film to fit below the sticky bar. */
+@media (max-width:760px) and (orientation:landscape) and (max-height:530px) {
+  .route-page[data-route="home"] .hero .hero-image,
+  .route-page[data-route="home"] .hero .home-video {max-width:min(100%,calc(150vh - 132px))}
+}
