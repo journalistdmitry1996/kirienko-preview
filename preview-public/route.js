@@ -14,7 +14,7 @@
     if(!previous)return false;
     const to=new URL(previous.href,location.href);
     if(to.origin!==location.origin||to.pathname===location.pathname)return false;
-    to.search=location.search;
+    for(const [key,value] of new URL(location.href).searchParams){if(key!=='v')to.searchParams.set(key,value);}
     to.hash='';
     location.replace(to.href);
     return true;
