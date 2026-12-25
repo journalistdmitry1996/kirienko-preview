@@ -80,5 +80,6 @@ h.reduce(false);assert.equal(h.frames,1);h.date(0,13);assert.equal(h.frames,0);
 const noFooter=harness({withFooter:false});assert.ok(noFooter.canvas());assert.equal(noFooter.bank(),undefined);
 const mob=harness({mobile:true});mob.steps();assert.equal(mob.points.length,13);
 const mild=harness();mild.steps();assert.equal(mild.points.length,25);
-const pushed=harness();pushed.pointer(20,100);pushed.steps();assert.ok(pushed.points[0][0]>mild.points[0][0]);
+assert.ok(mild.points.every(([,y])=>y<0),'first flakes are wholly above the viewport');
+const pushed=harness();pushed.pointer(20,0);pushed.steps();assert.ok(pushed.points[0][0]>mild.points[0][0]);
 console.log('PASS: December/January boundaries, desktop and mobile particles, footer scope, pointer repulsion, drift buildup, circle detection and three snowman steps, colors, reduced motion and visibility/modal pause');

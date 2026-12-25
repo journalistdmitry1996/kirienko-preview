@@ -87,7 +87,7 @@ html[data-theme="light"] .site-footer .social-icon--tiktok svg{filter:drop-shado
 .seasonal-snow{display:block;position:fixed;inset:0;z-index:8;width:100%;height:100%;pointer-events:none;user-select:none}
 body:has(dialog[open]) .seasonal-snow{visibility:hidden}
 /* A low snow line follows the whole edge; no visible card or controls. */
-.site-footer:has(.winter-edge){position:relative;padding-block-end:118px}
+html[data-winter-available] .site-footer{position:relative;padding-block-end:118px}
 .winter-edge{
   --snow:#f4f0ed;--snowbank:#e9e4e2;--snow-stroke:#a2959c;--winter-ink:#4c2c36;
   position:absolute;inset-inline:0;bottom:0;height:102px;color:var(--snow);
@@ -178,3 +178,20 @@ html[data-traffic-mode="economy"] .transition,html[data-traffic-mode="economy"] 
 html[data-traffic-mode="economy"] .section-switcher .nav.open>a{animation:none!important}
 .route-page .traffic-notice{top:calc(86px + env(safe-area-inset-top,0px))}
 @media(max-width:760px){.route-page .traffic-notice{top:calc(72px + env(safe-area-inset-top,0px))}}
+
+
+/* R13: the seasonal control stays available in its reserved box even when winter is off. */
+html:not([data-winter-available]) .winter-toggle,
+html:not([data-winter-available]) .winter-toggle-legal-row{display:none!important}
+html[data-winter-available] .theme-toggle[hidden]{display:inline-grid!important;visibility:hidden}
+html[data-winter-available] .legal-controls .theme-toggle[hidden]{margin:0;height:44px;width:44px;min-height:44px;padding:0}
+html[data-winter-available] .winter-toggle{transition:opacity .42s ease,transform .52s cubic-bezier(.18,.7,.24,1)}
+html[data-winter-available] .winter-toggle[aria-pressed="false"]:not(:disabled){opacity:.70;transform:translateY(-7px) scale(.96)}
+html[data-winter-available]:not([data-winter-controls-ready]) .winter-toggle{opacity:0;transform:translateY(-13px) scale(.92)}
+html[data-winter-available] .winter-toggle:focus-visible:not(:disabled){opacity:1}
+html[data-winter-garland] .seasonal-snow{opacity:0;transition:opacity 1.35s ease}
+html[data-winter-visible] .seasonal-snow{opacity:1;transition:opacity .45s ease}
+html[data-winter-garland] .winter-scene{opacity:0;transition:opacity .95s ease,transform .95s ease;transform:translateY(4px)}
+html[data-winter-visible] .winter-scene{opacity:1;transform:none}
+html[data-traffic-mode="economy"] .winter-toggle,html[data-traffic-mode="pending"] .winter-toggle{transition:none!important}
+@media(prefers-reduced-motion:reduce){html[data-winter-available] .winter-toggle{transition:none!important;transform:none!important}}

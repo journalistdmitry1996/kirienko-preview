@@ -151,16 +151,19 @@
   }
   function makeSwitch(kind, parent) {
     if (!parent) return;
-    const button=elt('button','winter-toggle winter-toggle-'+kind);
-    button.type='button';
-    button.hidden=true;
-    button.setAttribute('aria-label','Зимний эффект');
-    const icon=elt('span','winter-toggle-icon','❄');icon.setAttribute('aria-hidden','true');
-    const title=elt('span','winter-toggle-text','Зимний эффект');
-    button.append(icon,title);
-    parent.append(button);toggles.push({button,title,kind});
+    // The slot already exists in HTML for a stable first paint; retain a fallback for stale cached markup.
+    let button=parent.querySelector('.winter-toggle-'+kind),title;
+    if (!button) {
+      button=elt('button','winter-toggle winter-toggle-'+kind);
+      button.type='button';button.hidden=true;
+      button.setAttribute('aria-label','Зимний эффект');
+      const icon=elt('span','winter-toggle-icon','❄');icon.setAttribute('aria-hidden','true');
+      title=elt('span','winter-toggle-text','Зимний эффект');
+      button.append(icon,title);parent.append(button);
+    } else title=button.querySelector('.winter-toggle-text');
+    toggles.push({button,title,kind});
     button.addEventListener('click',()=>{
-      if (motion.matches || document.documentElement.dataset.trafficMode==='economy') return;
+      if (motion.matches || trafficBlocked()) return;
       disabledByUser=!disabledByUser;
       try { localStorage.setItem(snowKey,disabledByUser?'1':'0'); } catch { /* In-memory fallback. */ }
       sync();
@@ -170,16 +173,49 @@
     document.documentElement.toggleAttribute('data-winter-available',inSeason);
     for (const {button,title,kind} of toggles) {
       button.hidden=!inSeason;
-      const economy=document.documentElement.dataset.trafficMode==='economy';
-      button.disabled=motion.matches||economy;
-      button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches && !economy));
-      button.title=economy?'Зимний эффект отключен в режиме экономии трафика':motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
+      const economy=root.dataset.trafficMode==='economy', pending=root.dataset.trafficMode==='pending';
+      button.disabled=motion.matches||economy||pending;
+      button.setAttribute('aria-pressed',String(!disabledByUser && !motion.matches && !economy && !pending));
+      button.title=pending?'Зимний эффект ожидает проверки соединения':economy?'Зимний эффект отключен в режиме экономии трафика':motion.matches?'Системная настройка уменьшает движение':disabledByUser?'Включить зимний эффект':'Выключить зимний эффект';
       button.setAttribute('aria-label',button.title); title.textContent=kind==='menu' && !motion.matches ? button.title : 'Зимний эффект';
     }
   }
   const colors = {dark:'#faf8f4', light:'#fdfbf8'};
   const root = document.documentElement;
   let layer, context, bank, status, frame = 0, timer = 0, last = 0;
+  let decorating=false, mounted=false, revealTimer=0, exitTimer=0, started=false;
+  const trafficBlocked=()=>root.dataset.trafficMode==='economy'||root.dataset.trafficMode==='pending';
+  function seasonAvailable(){return isSnowSeason(new Date()) || testSeason;}
+  function reveal() {
+    clearTimeout(exitTimer);
+    if(decorating)return;
+    decorating=true;
+    if(mounted){
+      // A reversal preserves the present computed clip/opacity; CSS transitions retarget.
+      root.setAttribute('data-winter-visible','');
+    } else {
+      mounted=true;
+      root.setAttribute('data-winter-garland','');
+      // Keep every ornament clipped until its initial style and SVG geometry have had a paint.
+      revealTimer=setTimeout(()=>{if(decorating)root.setAttribute('data-winter-visible','');},100);
+    }
+  }
+  function finishWinter() {
+    clearTimeout(revealTimer);clearTimeout(exitTimer);
+    decorating=false;mounted=false;
+    root.removeAttribute('data-winter-visible');
+    root.removeAttribute('data-winter-garland');
+    stop();
+    layer?.remove();bank?.remove();
+    resetBank();layer=null;bank=null;scene=null;drift=null;preview=null;context=null;cachedRect=null;flakes=[];w=0;h=0;pointer={x:-1000,y:-1000};
+  }
+  function retract() {
+    if(!decorating)return;
+    decorating=false;clearTimeout(revealTimer);
+    root.removeAttribute('data-winter-visible');
+    // Keep the existing particles falling while the decoration fades; no more emission.
+    exitTimer=setTimeout(finishWinter,1650);
+  }
   let w = 0, h = 0, settled = 0, visibleDepth = 0, flakes = [], modal = false;
   let cachedRect, dirty = true;
   let pointer = {x:-1000, y:-1000};
@@ -396,22 +432,31 @@
       } else if (e.key==='Enter' && loose) {e.preventDefault();placeBall();}
     });
   }
-  function emit(initial = false, aim = false) {
+  function emit(aim = false, offset = 0) {
     const r = cachedRect;
     const size = 6 + Math.random() * (narrow.matches ? 10 : 15);
-    const targeted = !initial && aim && r && Math.random() < .33;
+    const targeted = aim && r && Math.random() < .33;
     const x = targeted ? r.left + r.width * (.32 + Math.random() * .36) : Math.random() * w;
-    return {x,y:initial ? Math.random()*h : -size,r:size,alpha:.27+Math.random()*.26,v:30+Math.random()*43,drift:Math.random()*20-10,dx:0,dy:0,angle:Math.random()*Math.PI,spin:Math.random()*.56-.28,detail:Math.random()>.23};
+    return {x,y:-size-offset,r:size,alpha:.27+Math.random()*.26,v:30+Math.random()*43,drift:Math.random()*20-10,dx:0,dy:0,angle:Math.random()*Math.PI,spin:Math.random()*.56-.28,detail:Math.random()>.23};
+  }
+  function fillFlakes() {
+    if(!decorating)return;
+    const count=narrow.matches?13:25;
+    while(flakes.length<count) flakes.push(emit(false,flakes.length*68/count));
   }
   function resize() {
     if (!layer || !context) return;
+    const oldW=w,oldH=h;
     w = Math.max(1, layer.clientWidth);
     h = Math.max(1, layer.clientHeight);
     const density = Math.min(devicePixelRatio || 1, 1.5);
     layer.width = Math.round(w * density);
     layer.height = Math.round(h * density);
     context.setTransform(layer.width / w,0,0,layer.height / h,0,0);
-    flakes = Array.from({length:narrow.matches ? 13 : 25}, () => emit(true));
+    // Do not refill the whole viewport on first load, activation or rotation.
+    if(oldW&&oldH) for(const f of flakes){f.x*=w/oldW;if(f.y>=0) f.y*=h/oldH;}
+    flakes.length=Math.min(flakes.length,narrow.matches?13:25);
+    fillFlakes();
     refreshBank(); dirty = true;
   }
   function draw(f, light) {
@@ -470,7 +515,7 @@
     context.strokeStyle = colors[light ? 'light' : 'dark'];
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i], oldY = f.y;
-      if (fine.matches) {
+      if (fine.matches&&decorating) {
         const vx=f.x-pointer.x, vy=f.y-pointer.y, distance=Math.hypot(vx,vy);
         if (distance < 86 && distance > .1) {
           const push = (1-distance/86)*170;
@@ -488,12 +533,13 @@
       if (f.x > w+f.r) f.x=-f.r;
       const landing = r && r.bottom-driftDepth();
       if (r && oldY < landing && f.y >= landing && f.x >= r.left+12 && f.x <= r.right-12) {
-        if (settled < maxSettled) { settled=Math.min(maxSettled,settled+growthPerFlake);bank.dataset.depth=String(settled); }
-        flakes[i]=emit(false,true);
+        if (decorating&&settled < maxSettled) { settled=Math.min(maxSettled,settled+growthPerFlake);bank.dataset.depth=String(settled); }
+        if(decorating)flakes[i]=emit(true);else f.dead=true;
       } else if (f.y > h+f.r || f.y < -100) {
-        flakes[i]=emit(false,!!r);
+        if(decorating)flakes[i]=emit(!!r);else f.dead=true;
       } else draw(f,light);
     }
+    if(!decorating)flakes=flakes.filter(f=>!f.dead);
     frame = requestAnimationFrame(tick);
   }
   function stop() {
@@ -510,19 +556,19 @@
   }
   function sync() {
     clearTimeout(timer);
-    if (document.hidden) { stop(); return; }
+    if (!started || document.hidden) { stop(); return; }
     const now=new Date();
     const inSeason=isSnowSeason(now) || testSeason;
     syncSwitches(inSeason);
     // Keep the static header ornament on precisely the same lifecycle as winter effects.
-    const decorate=inSeason && !disabledByUser && !motion.matches && root.dataset.trafficMode!=='economy';
-    if (decorate) root.setAttribute('data-winter-garland','');
-    else root.removeAttribute('data-winter-garland');
-    if (motion.matches || root.dataset.trafficMode==='economy' || !inSeason || disabledByUser) {
-      stop();
-      layer?.remove(); bank?.remove();
-      resetBank(); layer=null; bank=null; scene=null; drift=null; preview=null; context=null; cachedRect=null; pointer={x:-1000,y:-1000};
+    const allowed=inSeason&&!motion.matches&&!trafficBlocked();
+    if (!allowed) {
+      if(mounted||layer||bank)finishWinter();
+    } else if(disabledByUser) {
+      retract();
+      syncDialog();
     } else {
+      reveal();
       if (!layer) {
         const canvas=elt('canvas','seasonal-snow');
         const ctx=canvas.getContext('2d');
@@ -534,6 +580,7 @@
         }
       }
       makeBank();
+      fillFlakes();
       dirty=true;
       syncDialog();
     }
@@ -547,18 +594,28 @@
     makeSwitch('menu',document.querySelector('.route-page #site-section-menu'));
     const documentPage=document.querySelector('.legal-document');
     if (documentPage) {
-      const controls=elt('div','winter-toggle-legal-row');
-      const theme=documentPage.querySelector('.theme-toggle');
-      if (theme) theme.after(controls); else documentPage.prepend(controls);
+      let controls=documentPage.querySelector('.winter-toggle-legal-row');
+      if(!controls) {
+        controls=elt('div','winter-toggle-legal-row');
+        const theme=documentPage.querySelector('.theme-toggle');
+        if (theme) theme.after(controls); else documentPage.prepend(controls);
+      }
       makeSwitch('legal',controls);
     }
+    started=true;
+    // Commit the reserved prepaint styles before unmasking the controls.
+    if(seasonAvailable()) for(const {button} of toggles) button.getBoundingClientRect();
+    root.setAttribute('data-winter-controls-ready','');
     sync();
     if (typeof MutationObserver === 'function') {
       const observer = new MutationObserver(() => { if (layer) syncDialog(); });
       document.querySelectorAll('dialog').forEach(dialog => observer.observe(dialog,{attributes:true,attributeFilter:['open']}));
     }
   }
-  document.addEventListener('DOMContentLoaded',start,{once:true});
+  // Synchronous head script: reserve the season geometry before any body is painted.
+  root.toggleAttribute('data-winter-available',seasonAvailable());
+  if(document.readyState==='loading'||!document.readyState) document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pageshow',event=>{if(event.persisted) readSnowPreference();sync();});
   window.addEventListener('storage',event=>{if(event.key===snowKey||event.key===null){readSnowPreference();sync();}});
