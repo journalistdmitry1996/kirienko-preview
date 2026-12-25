@@ -27,7 +27,7 @@
     const card=document.getElementById('next-live'),slot=document.querySelector('.home-next-live-slot');
     if(card&&slot){
       const origin=card.parentNode,next=card.nextSibling;
-      const compact=matchMedia('(max-width:760px), (orientation:portrait) and (max-width:1024px), (min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3)');
+      const compact=matchMedia('(max-width:760px), (orientation:portrait) and (max-width:1100px), (min-width:1101px) and (max-width:1280px) and (orientation:portrait) and (max-aspect-ratio:4/5), (min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3)');
       const place=()=>{
         if(compact.matches){slot.hidden=false;if(card.parentNode!==slot)slot.append(card);}
         else {if(card.parentNode!==origin)origin.insertBefore(card,next);slot.hidden=true;}

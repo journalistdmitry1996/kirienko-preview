@@ -7,7 +7,7 @@
 .route-page .program-card .play{top:auto;bottom:34px;width:48px;height:48px;background:#17110ed1}
 .route-page .program-card small{bottom:15px}
 .route-page .holiday-card {
-  background-image:linear-gradient(0deg,#17100cf5,#17100c8a 29%,transparent 64%),url("assets/kir-holiday-solo-photo.webp");
+  background-image:linear-gradient(0deg,#17100cf5,#17100c8a 29%,transparent 64%),url("assets/kir-holiday-live-promo-r12.webp");
   background-position:50% 32%;
 }
 .route-page .holiday-card .play{background:#17110ed1;flex:none}

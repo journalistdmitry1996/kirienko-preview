@@ -95,7 +95,9 @@ body:has(dialog[open]) .seasonal-snow{visibility:hidden}
 html[data-theme="light"] .winter-edge{--snow:#faf8f3;--snowbank:#faf8f4;--snow-stroke:#a29696;--winter-ink:#693541}
 .winter-edge:focus-visible{outline:2px dashed var(--gold);outline-offset:-4px}
 .winter-scene{display:block;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden}
-.winter-drift{fill:var(--snowbank);stroke:var(--snow-stroke);stroke-width:.65;opacity:.54;pointer-events:none}
+.winter-drift{fill:url(#winter-drift-tone);stroke:#e9e7df;stroke-width:.55;opacity:.97;pointer-events:none}
+.winter-drift-top{stop-color:#fffdf7}.winter-drift-low{stop-color:#eeeef2}
+html[data-theme="light"] .winter-drift-top{stop-color:#fffffa}html[data-theme="light"] .winter-drift-low{stop-color:#f0edf0}
 .winter-preview{fill:var(--snow);opacity:.65;pointer-events:none}
 .winter-socket{fill:none;stroke:var(--snow-stroke);stroke-width:1;stroke-dasharray:2 3;opacity:.75;pointer-events:none}
 .winter-snowball{fill:var(--snow);stroke:var(--snow-stroke);stroke-width:1;cursor:grab;pointer-events:all}

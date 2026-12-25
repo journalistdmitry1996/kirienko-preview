@@ -6,8 +6,8 @@ fs.mkdirSync(out,{recursive:true});
 const prefix='/kirienko-preview/',host='http://preview.test',baseline=process.argv.includes('--baseline');
 const routes=['','about/','events/','media/','program/','holiday/','studio/','portfolio/'],legal=['privacy.html','cookies.html','legal.html','consent.html','terms.html'];
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.ics':'text/calendar'};
-const devices=[['desktop-90',2061,956],['desktop-100',1855,860],['desktop-110',1686,782],['desktop-125',1484,688],['small-320',320,568],['small-360',360,740],['iphone-SE',375,667],['iphone-16',393,852],['iphone-16-Pro-Max',440,956],['pixel-9',412,915],['galaxy-A55',384,854],['fold',860,744],['ipad',820,1180],['landscape-small',720,360]];
-const mobileQ='(max-width:760px), (orientation:portrait) and (max-width:1024px), (min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3)';
+const devices=[['desktop-90',2061,956],['desktop-100',1855,860],['desktop-110',1686,782],['desktop-125',1484,688],['small-320',320,568],['small-360',360,740],['iphone-SE',375,667],['iphone-16',393,852],['iphone-16-Pro-Max',440,956],['pixel-9',412,915],['galaxy-A55',384,854],['fold',860,744],['ipad',820,1180],['large-portrait',1024,1366],['large-portrait2',1032,1376],['landscape-small',720,360]];
+const mobileQ='(max-width:760px), (orientation:portrait) and (max-width:1100px), (min-width:1101px) and (max-width:1280px) and (orientation:portrait) and (max-aspect-ratio:4/5), (min-width:761px) and (max-width:980px) and (orientation:landscape) and (max-aspect-ratio:4/3)';
 const logs=[],errors=[],assets=new Set();function add(gate,detail,pass){logs.push({gate,...detail,pass:!!pass})}
 (async()=>{const browser=await chromium.launch({executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',headless:true,args:['--no-first-run','--disable-extensions','--disable-background-networking','--mute-audio']});
 async function context({reduce='no-preference',saveData=false}={}){
@@ -38,7 +38,7 @@ for(const r of rr){await visit(r);
    const k={route:r||'home',device,theme};add('regression',k,q.noScroll&&!q.cross.length&&q.nav===(w>=1280)&&q.menu===(w<1280)&&q.noindex==='noindex,nofollow'&&q.disabled&&q.csp);
    add('B02',{...k,winter:q.winter,guide:q.guide,active:q.active},q.winter&&q.garlandBottom==='6px'&&(w<1280||!q.active||q.guide)&&(r!==''||q.heroSide));
    if(q.seams)add('B03',{...k,seams:q.seams},q.seamsReady);
-   if(r===''){add('B01',{...k,sources:q.mp4},q.mp4.length===3&&q.mp4.every(s=>s.includes('-r41-'))&&q.poster.every(s=>s.includes('-r4-')));
+   if(r===''){add('B01',{...k,sources:q.mp4},q.mp4.length===3&&q.mp4.every(s=>s.includes('-r43-'))&&q.poster.every(s=>s.includes('-r4-')));
     add('B08',{...k,mobile:q.mobile,card:q.cardOutside,bg:q.bg,height:q.heroHeight},q.cardCount===1&&(q.mobile?q.cardOutside&&q.cardBelow&&q.cardBeforeFooter&&q.alpha.every(a=>a<1&&a>=.60):!q.cardOutside));}
    if((!baseline&&['desktop-100','small-320','iphone-16','fold','ipad','landscape-small'].includes(device)&&['','events/','program/'].includes(r)&&theme==='dark')||(baseline&&['desktop-100','iphone-16'].includes(device)&&['','events/'].includes(r)&&theme==='dark')){await p.evaluate(()=>scrollTo(0,0));await screenshot((baseline?'base-':'')+(r.replace('/','')||'home')+'-'+device+'-'+theme)}
   }

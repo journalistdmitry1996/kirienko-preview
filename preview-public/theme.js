@@ -232,7 +232,13 @@
   function paintDrift() {
     if (!bankBox || !drift) return;
     const {w,h}=bankBox, top=h-driftDepth();
-    attrs(drift,{d:'M0 '+(top+2)+' Q '+w*.12+' '+(top-8)+' '+w*.24+' '+top+' T '+w*.53+' '+(top-1)+' T '+w*.78+' '+(top-2)+' T '+w+' '+(top+1)+' V '+h+' H 0 Z'});
+    // A stationary puffed crest, with small deterministic uneven lobes. Accumulation height is unchanged.
+    const n=Math.max(9,Math.min(27,Math.round(w/64))), step=w/n, amp=Math.min(4.7,Math.max(1.6,driftDepth()*.14));
+    const shape=[.25,-.63,.47,-.27,.72,-.92,.28,-.48,.38,-.11,.65,-.74,.18];
+    const ridge=i=>top+shape[i%shape.length]*amp;
+    let d='M0 '+ridge(0);
+    for(let i=0;i<n;i++){const arc=.58+.24*(i%3);d+=' Q '+((i+arc)*step)+' '+(Math.min(ridge(i),ridge(i+1))-amp*(.42+(i%4)*.13))+' '+((i+1)*step)+' '+ridge(i+1);}
+    attrs(drift,{d:d+' V '+h+' H 0 Z'});
   }
   function paintBall(node,x,y,spin=0) {
     attrs(node,{cx:x,cy:y});
@@ -333,6 +339,9 @@
     const ice=svg('stop','winter-ice-highlight'), shade=svg('stop','winter-ice-shadow');
     attrs(ice,{offset:'28%'});attrs(shade,{offset:'100%'});tone.append(ice,shade);defs.append(tone);
     shadow=svg('ellipse','winter-shadow'); attrs(shadow,{rx:22,ry:3.6});
+    const driftTone=svg('linearGradient');attrs(driftTone,{id:'winter-drift-tone',x1:'0',x2:'0',y1:'0',y2:'1'});
+    const snowTop=svg('stop','winter-drift-top'),snowLow=svg('stop','winter-drift-low');
+    attrs(snowTop,{offset:'0%'});attrs(snowLow,{offset:'100%'});driftTone.append(snowTop,snowLow);defs.append(driftTone);
     drift=svg('path','winter-drift');
     targetMark=svg('circle','winter-socket');
     trail=svg('path','winter-roll-trail');
@@ -567,8 +576,8 @@
 })();
 
 
-// Winter garland follows the active desktop navigation item; one static decorative SVG.
-// Its geometry is derived from the active link's real text bounds, never from a guessed width.
+// Winter garland follows the active navigation text and joins the home video side strands.
+// A single static SVG for the header; every pendant is anchored to its actual wire.
 (() => {
  'use strict';
  const root=document.documentElement, ns='http://www.w3.org/2000/svg';
@@ -578,45 +587,74 @@
  const remove=()=>{svg?.remove();svg=null;head?.classList.remove('kir-garland-guided');signature='';};
  function update(){
   frame=0;
-  if(!root.hasAttribute('data-winter-garland')||root.dataset.trafficMode==='economy'||!head||innerWidth<1280){remove();return;}
+  const home=document.body.dataset.route==='home';
+  if(!root.hasAttribute('data-winter-garland')||root.dataset.trafficMode==='economy'||!head||(!home&&innerWidth<1280)){remove();return;}
   const link=head.querySelector(activeSelector);
-  if(!link||!link.getClientRects().length||getComputedStyle(link).visibility==='hidden'){remove();return;}
-  const header=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(link);
-  const t=range.getBoundingClientRect(),w=header.width,h=header.height,base=h-19,
-  x1=t.left-header.left-3,x2=t.right-header.left+3,y=Math.max(4,t.top-header.top-6),floor=t.bottom-header.top;
-  if(w<1280||x1<16||x2>w-16||base-floor<8||y<3||x2-x1<18){remove();return;}
-  const key=[w,h,x1,x2,y,floor].map(x=>x.toFixed(1)).join('|');
+  if(!home&&(!link||!link.getClientRects().length||getComputedStyle(link).visibility==='hidden')){remove();return;}
+  const header=head.getBoundingClientRect(),w=header.width,h=header.height,base=h-19;
+  let t=null,x1=0,x2=0,y=0,floor=0;
+  if(!home){
+   const range=document.createRange();range.selectNodeContents(link);t=range.getBoundingClientRect();
+   x1=t.left-header.left-3;x2=t.right-header.left+3;y=Math.max(4,t.top-header.top-6);floor=t.bottom-header.top;
+   if(w<1280||x1<24||x2>w-24||base-floor<8||y<3||x2-x1<18){remove();return;}
+  }
+  const key=[home?1:0,w,h,x1,x2,y,floor].map(x=>x.toFixed(1)).join('|');
   if(svg&&signature===key)return;
   signature=key;
   if(!svg){svg=node('svg',{class:'kir-garland-guide','aria-hidden':'true',focusable:'false'},head);head.classList.add('kir-garland-guided');}
   svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
-  // Two separately phase-shifted smooth lines. The U-rise hugs the outside of the active label.
+  // The two ends of the home strand continue into the matching two side wires below the header.
   const make=(shift,cls)=>{
-   const b=base+shift, L=x1-shift*.35, R=x2+shift*.35,T=y-shift*.25;
-   let d='M 0 '+b, last=0,phase=0;
-   function run(end){while(end-last>1){const n=Math.min(34,end-last),sign=((phase++)%2?1:-1)*(shift<0?-1:1);d+=' Q '+(last+n*.5)+' '+(b+sign*2.8)+' '+(last+n)+' '+b; last+=n;}}
-   run(L-8);d+=' Q '+L+' '+b+' '+L+' '+(b-8)+' L '+L+' '+(T+5)+' Q '+L+' '+T+' '+(L+6)+' '+T;
-   last=L+6;const span=R-L-12;d+=' Q '+(L+6+span*.25)+' '+(T-1.1)+' '+(L+6+span*.5)+' '+T+' Q '+(L+6+span*.75)+' '+(T+1.1)+' '+(R-6)+' '+T;
-   d+=' Q '+R+' '+T+' '+R+' '+(T+5)+' L '+R+' '+(b-8)+' Q '+R+' '+b+' '+(R+8)+' '+b;last=R+8;run(w);
+   const b=base+shift,L=x1-shift*.35,R=x2+shift*.35,T=y-shift*.25;
+   const edge=(w<=700?4:6)+shift*(w<=700?.4:.666667);
+   let d=home?'M '+edge+' '+h+' Q '+edge+' '+b+' '+(edge+11)+' '+b:'M 0 '+b;
+   let last=home?edge+11:0,phase=0;
+   function run(end){while(end-last>.02){const n=Math.min(34,end-last),sign=((phase++)%2?1:-1)*(shift<0?-1:1);d+=(n<1?' L '+end+' '+b:' Q '+(last+n*.5)+' '+(b+sign*2.8)+' '+(last+n)+' '+b);last+=n;}}
+   if(home){run(w-edge-11);d+=' Q '+(w-edge)+' '+b+' '+(w-edge)+' '+h;}
+   else{
+    run(L-14);d+=' C '+(L-4)+' '+b+' '+L+' '+(b-4)+' '+L+' '+(b-12)+' L '+L+' '+(T+6)+' Q '+L+' '+T+' '+(L+6)+' '+T;
+    last=L+6;const span=R-L-12;d+=' Q '+(L+6+span*.25)+' '+(T-1.1)+' '+(L+6+span*.5)+' '+T+' Q '+(L+6+span*.75)+' '+(T+1.1)+' '+(R-6)+' '+T;
+    d+=' Q '+R+' '+T+' '+R+' '+(T+6)+' L '+R+' '+(b-12)+' C '+R+' '+(b-4)+' '+(R+4)+' '+b+' '+(R+14)+' '+b;last=R+14;run(w);
+   }
    return node('path',{d,class:cls,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},svg);
   };
   const a=make(-1.5,'kir-garland-wire-a'),b=make(1.5,'kir-garland-wire-b');
+  function lamp(parent,point,upper,i,wi){
+   const g=node('g',{transform:'translate('+point.x+' '+point.y+')'+(upper?' rotate(180)':''),class:'kir-garland-lamp '+(['gold','red','ivory'][(i+wi)%3])},parent);
+   node('ellipse',{cx:0,cy:6,rx:5.7,ry:5.7,class:'kir-garland-halo'},g);
+   node('rect',{x:-1.5,y:0,width:3,height:2,rx:.4,class:'kir-garland-cap'},g);
+   node('path',{d:'M-1.3 1.7C-4 4 -3.6 7.5 -1.7 8.5Q0 9.8 1.7 8.5C3.6 7.5 4 4 1.3 1.7Z',class:'kir-garland-glass'},g);
+   node('path',{d:'M-1.8 3.7Q-2.5 4.8 -2 5.8',class:'kir-garland-glint',fill:'none','stroke-linecap':'round'},g);
+  }
   [a,b].forEach((wire,wi)=>{
    const len=wire.getTotalLength();
    for(let s=wi?28:14,i=0;s<len-8;s+=wi?62:66,i++){
     const q=wire.getPointAtLength(s),p=wire.getPointAtLength(Math.min(len,s+2));
-    if(Math.abs(p.y-q.y)>1.5)continue;
-    const upper=q.y<y+4&&q.x>x1+7&&q.x<x2-7;
-    if(!upper&&q.y<base-4)continue;
+    if(Math.abs(p.y-q.y)>1.3)continue;
+    const upper=!home&&q.y<y+4&&q.x>x1+7&&q.x<x2-7;
+    if(!upper&&(q.y<base-4||q.y>base+4))continue;
     if(upper&&q.y<9)continue;
-    const g=node('g',{transform:'translate('+q.x+' '+q.y+')'+(upper?' rotate(180)':''),class:'kir-garland-lamp '+(['gold','red','ivory'][(i+wi)%3])},svg);
-    node('ellipse',{cx:0,cy:6,rx:5.7,ry:5.7,class:'kir-garland-halo'},g);
-    node('rect',{x:-1.5,y:0,width:3,height:2,rx:.4,class:'kir-garland-cap'},g);
-    node('path',{d:'M-1.3 1.7C-4 4 -3.6 7.5 -1.7 8.5Q0 9.8 1.7 8.5C3.6 7.5 4 4 1.3 1.7Z',class:'kir-garland-glass'},g);
-    node('path',{d:'M-1.8 3.7Q-2.5 4.8 -2 5.8',class:'kir-garland-glint',fill:'none','stroke-linecap':'round'},g);
+    if(!home&&!upper&&q.x>x1-12&&q.x<x2+12)continue;
+    lamp(svg,q,upper,i,wi);
    }
   });
-  svg.dataset.textBox=[t.left-header.left,t.top-header.top,t.right-header.left,t.bottom-header.top].join(',');
+  // Select pendant anchors from the real bottom wire, not fixed CSS background positions.
+  // No pendant can remain under the empty space in a raised active-section arc.
+  const taps=[],len=a.getTotalLength();
+  for(let s=0;s<=len;s+=1){const q=a.getPointAtLength(s);if(q.y>=base-4&&q.y<=base+3&&q.x>=16&&q.x<=w-16&&(home||q.x<x1-16||q.x>x2+16))taps.push(q);}
+  const anchors=[];
+  for(const frac of (w<=700?[.16,.50,.83]:[.09,.29,.49,.70,.89])){
+   const aim=w*frac,candidates=taps.filter(q=>anchors.every(old=>Math.abs(old.x-q.x)>=28));
+   if(!candidates.length)continue;let q=candidates.reduce((best,v)=>Math.abs(v.x-aim)<Math.abs(best.x-aim)?v:best);
+   anchors.push(q);const end=Math.max(5,h-q.y-5);
+   const g=node('g',{class:'kir-garland-pendant','data-attach-x':q.x,'data-attach-y':q.y,transform:'translate('+q.x+' '+q.y+')'},svg);
+   node('path',{d:'M0 0 Q-3 '+(end*.34)+' 0 '+(end*.56)+' T0 '+end,class:'kir-garland-wire-a',fill:'none'},g);
+   node('circle',{cx:0,cy:end*.54,r:1.15,class:'kir-garland-pendant-knot'},g);
+   const fg=node('g',{class:'kir-garland-lamp gold',transform:'translate(0 '+(end-3)+') scale(.68)'},g);
+   node('ellipse',{cx:0,cy:4,rx:5.1,ry:4.8,class:'kir-garland-halo'},fg);
+   node('path',{d:'M-1 0H1V2C3.6 4.2 2.7 7.5 0 7.5C-2.7 7.5 -3.6 4.2 -1 2Z',class:'kir-garland-glass'},fg);
+  }
+  if(t)svg.dataset.textBox=[t.left-header.left,t.top-header.top,t.right-header.left,t.bottom-header.top].join(',');else delete svg.dataset.textBox;
  }
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
  const start=()=>{head=document.querySelector('.route-page > .header');if(!head)return;new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-winter-garland','data-traffic-mode']});if(window.ResizeObserver)new ResizeObserver(schedule).observe(head);window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);document.fonts?.ready.then(schedule);schedule();};
