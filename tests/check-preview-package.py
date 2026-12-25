@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-qa-r13-winter"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261225-qa-r14-join"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -150,11 +150,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261225-qa-r13-winter"' in html
+    assert 'name="kir-preview-revision" content="20261225-qa-r14-join"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261225-qa-r13-winter"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261225-qa-r14-join"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.

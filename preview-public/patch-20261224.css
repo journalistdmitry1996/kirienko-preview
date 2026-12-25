@@ -175,11 +175,11 @@ html:not([data-winter-garland]) .kir-garland-guide,html[data-traffic-mode="econo
 @media(prefers-reduced-motion:reduce){.kir-garland-guide{display:none}}
 /* These two falling strings belong only to the background video of the home route. */
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero{
- --kir-hero-thread:url('assets/winter-hero-thread-r5.svg');
+ --kir-hero-thread:url('assets/winter-hero-thread-r6.svg');
  --kir-hero-tassel:url('assets/winter-hero-tassel-r5.svg');
 }
 html[data-theme="light"][data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero{
- --kir-hero-thread:url('assets/winter-hero-thread-light-r5.svg');
+ --kir-hero-thread:url('assets/winter-hero-thread-light-r6.svg');
  --kir-hero-tassel:url('assets/winter-hero-tassel-light-r5.svg');
 }
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero::before,
@@ -308,12 +308,12 @@ html[data-theme="light"][data-winter-garland]:not([data-traffic-mode="economy"])
 }
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero::before,
 html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero::after{
- width:40px;background-position:left bottom,1px top;background-size:40px 54px,10px 106px;
+ width:40px;background-position:left bottom,1px var(--kir-thread-join-offset,0px);background-size:40px 54px,10px 106px;
 }
 @media(max-width:700px){
  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero::before,
  html[data-winter-garland]:not([data-traffic-mode="economy"]) .route-page[data-route="home"] .hero::after{
-  width:18px;background-position:left bottom,1px top;background-size:18px 34px,6px 81px;opacity:.93
+  width:18px;background-position:left bottom,1px var(--kir-thread-join-offset,0px);background-size:18px 34px,6px 81px;opacity:.93
  }
 }
 
@@ -377,3 +377,11 @@ html[data-winter-visible][data-winter-garland] .route-page[data-route="home"] .h
   -webkit-clip-path:inset(0);clip-path:inset(0)
  }
 }
+
+/* R14: allow only the rounded tips of the home guide to cross its 1px header border.
+   The guide remains an absolute, pointer-transparent ornament, not a layout/frame. */
+.route-page[data-route="home"]>.header .kir-garland-guide{height:calc(100% + 2px)}
+/* The right vertical strand must not appear before its horizontal join, nor hang
+   unattached while the header withdraws. The approved overall reveal stays ~1.5s. */
+html[data-winter-garland] .route-page[data-route="home"] .hero::after{transition-duration:.42s}
+html[data-winter-visible][data-winter-garland] .route-page[data-route="home"] .hero::after{transition-delay:.90s;transition-duration:.62s}

@@ -638,10 +638,24 @@
 (() => {
  'use strict';
  const root=document.documentElement, ns='http://www.w3.org/2000/svg';
- let svg,head,frame=0,signature='';
+ let svg,head,hero,frame=0,phaseFrame=0,phaseValue=null,signature='';
+ // A sticky header and its video move relative to one another on scroll. Keep
+ // the repeating thread's phase anchored at the visible seam, without redrawing
+ // the SVG or moving any layout box. Reset the correction when winter is off.
+ function threadPhase(){
+  if(!hero)return;
+  const active=root.hasAttribute('data-winter-garland')&&root.dataset.trafficMode!=='economy';
+  const offset=active?Math.max(0,head.getBoundingClientRect().bottom-hero.getBoundingClientRect().top):0;
+  const value=offset>0?Math.round(offset*1000)/1000:null;
+  if(value===phaseValue)return;
+  phaseValue=value;
+  if(value===null)hero.style.removeProperty('--kir-thread-join-offset');
+  else hero.style.setProperty('--kir-thread-join-offset',value+'px');
+ }
+ const schedulePhase=()=>{if(!phaseFrame)phaseFrame=requestAnimationFrame(()=>{phaseFrame=0;threadPhase();});};
  const activeSelector='.section-switcher .nav a[aria-current="page"],.section-switcher .nav a.current';
  const node=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(parent)parent.append(n);return n;};
- const remove=()=>{svg?.remove();svg=null;head?.classList.remove('kir-garland-guided');signature='';};
+ const remove=()=>{svg?.remove();svg=null;head?.classList.remove('kir-garland-guided');signature='';threadPhase();};
  function update(){
   frame=0;
   const home=document.body.dataset.route==='home';
@@ -655,19 +669,42 @@
    x1=t.left-header.left-3;x2=t.right-header.left+3;y=Math.max(4,t.top-header.top-6);floor=t.bottom-header.top;
    if(w<1280||x1<24||x2>w-24||base-floor<8||y<3||x2-x1<18){remove();return;}
   }
-  const key=[home?1:0,w,h,x1,x2,y,floor].map(x=>x.toFixed(1)).join('|');
-  if(svg&&signature===key)return;
-  signature=key;
   if(!svg){svg=node('svg',{class:'kir-garland-guide','aria-hidden':'true',focusable:'false'},head);head.classList.add('kir-garland-guided');}
-  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
-  // The two ends of the home strand continue into the matching two side wires below the header.
+  // The home SVG crosses the header's bottom border, but only its two wire tips
+  // reach the actual top of the video. Measure that seam in the SVG's own CSS pixels.
+  // Never use SVG "meet" here: one border pixel otherwise centers a shrunken wide viewBox.
+  let vw=w,vh=h,seam=h,left=0,right=w,threadWidth=10,threadOffset=1,threadHeight=106;
+  if(home){
+   // When the header is sticky, the visible hero top may scroll underneath it.
+   // Use the header border for the SVG tip; the repeat phase follows that seam.
+   threadPhase();
+   const g=svg.getBoundingClientRect(),v=hero?.getBoundingClientRect();
+   const small=matchMedia('(max-width:700px)').matches;
+   threadWidth=small?6:10;threadHeight=small?81:106;
+   if(g.width>0&&g.height>0&&v){
+    vw=g.width;vh=g.height;seam=header.bottom-g.top;left=v.left-g.left;right=v.right-g.left;
+    const style=getComputedStyle(hero,'::before'),size=(style.backgroundSize||'').split(',')[1]?.trim().split(/\s+/)||[];
+    const sw=parseFloat(size[0]),sh=parseFloat(size[1]),sx=parseFloat((style.backgroundPositionX||'').split(',')[1]);
+    if(Number.isFinite(sw)&&sw>0)threadWidth=sw;
+    if(Number.isFinite(sh)&&sh>0)threadHeight=sh;
+    if(Number.isFinite(sx))threadOffset=sx;
+   }
+   svg.setAttribute('preserveAspectRatio','none');
+  }
+  const key=[home?1:0,w,h,x1,x2,y,floor,vw,vh,seam,left,right,threadWidth,threadHeight,threadOffset].map(x=>x.toFixed(3)).join('|');
+  if(signature===key)return;
+  signature=key;
+  svg.setAttribute('viewBox','0 0 '+vw+' '+vh);svg.replaceChildren();
+  // Each wire begins at the matching path in the existing repeating thread asset.
   const make=(shift,cls)=>{
    const b=base+shift,L=x1-shift*.35,R=x2+shift*.35,T=y-shift*.25;
-   const edge=(w<=700?4:6)+shift*(w<=700?.4:.666667);
-   let d=home?'M '+edge+' '+h+' Q '+edge+' '+b+' '+(edge+11)+' '+b:'M 0 '+b;
-   let last=home?edge+11:0,phase=0;
+   const edge=threadOffset+threadWidth*(shift<0?.4:.6), lx=left+edge,rx=right-edge;
+   // Continue the first quadratic of the vertical thread with matching tangent.
+   const rise=Math.min(5,Math.max(2,(seam-b)*.26)),dx=rise*(shift<0?1:-1)*(threadWidth*.5)/(16*threadHeight/106);
+   let d=home?'M '+lx+' '+seam+' C '+(lx-dx)+' '+(seam-rise)+' '+(lx+3)+' '+b+' '+(lx+11)+' '+b:'M 0 '+b;
+   let last=home?lx+11:0,phase=0;
    function run(end){while(end-last>.02){const n=Math.min(34,end-last),sign=((phase++)%2?1:-1)*(shift<0?-1:1);d+=(n<1?' L '+end+' '+b:' Q '+(last+n*.5)+' '+(b+sign*2.8)+' '+(last+n)+' '+b);last+=n;}}
-   if(home){run(w-edge-11);d+=' Q '+(w-edge)+' '+b+' '+(w-edge)+' '+h;}
+   if(home){run(rx-11);d+=' C '+(rx-3)+' '+b+' '+(rx+dx)+' '+(seam-rise)+' '+rx+' '+seam;}
    else{
     run(L-14);d+=' C '+(L-4)+' '+b+' '+L+' '+(b-4)+' '+L+' '+(b-12)+' L '+L+' '+(T+6)+' Q '+L+' '+T+' '+(L+6)+' '+T;
     last=L+6;const span=R-L-12;d+=' Q '+(L+6+span*.25)+' '+(T-1.1)+' '+(L+6+span*.5)+' '+T+' Q '+(L+6+span*.75)+' '+(T+1.1)+' '+(R-6)+' '+T;
@@ -714,6 +751,6 @@
   if(t)svg.dataset.textBox=[t.left-header.left,t.top-header.top,t.right-header.left,t.bottom-header.top].join(',');else delete svg.dataset.textBox;
  }
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
- const start=()=>{head=document.querySelector('.route-page > .header');if(!head)return;new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-winter-garland','data-traffic-mode']});if(window.ResizeObserver)new ResizeObserver(schedule).observe(head);window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);document.fonts?.ready.then(schedule);schedule();};
+ const start=()=>{head=document.querySelector('.route-page > .header');if(!head)return;hero=document.body.dataset.route==='home'?document.querySelector('.hero'):null;if(hero)window.addEventListener('scroll',schedulePhase,{passive:true});new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-winter-garland','data-traffic-mode']});if(window.ResizeObserver)new ResizeObserver(schedule).observe(head);window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pageshow',schedule);document.fonts?.ready.then(schedule);schedule();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
