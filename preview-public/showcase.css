@@ -97,3 +97,23 @@
 @media(max-width:560px) {
   .gallery-viewer[open] {padding:64px 8px 8px}
 }
+
+/* R15: confirmed repertoire relocation; preserve direct-entry anchors. */
+.route-page[data-route="media"] #repertoire,
+.route-page[data-route="media"] #video-feedback{scroll-margin-top:125px}
+/* Apply the modifier only when all six approved promo clips have arrived.
+   With the current two clips, the previously approved composition stays intact. */
+.route-page[data-route="media"] .promo-layout.media-six-clips{
+  grid-template-columns:minmax(0,1fr);align-items:start;min-height:0;
+}
+.route-page[data-route="media"] .media-six-clips > :is(.page-index,.page-copy,.promo-gallery){grid-column:1/-1}
+.route-page[data-route="media"] .media-six-clips .promo-gallery{
+  width:100%;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.route-page[data-route="media"] .media-six-clips .promo-tile{aspect-ratio:16/10}
+@media(max-width:960px){
+  .route-page[data-route="media"] .media-six-clips .promo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .route-page[data-route="media"] .media-six-clips .promo-gallery{grid-template-columns:minmax(0,1fr)}
+}
