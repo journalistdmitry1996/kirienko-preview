@@ -38,7 +38,7 @@ for(const r of rr){await visit(r);
    const k={route:r||'home',device,theme};add('regression',k,q.noScroll&&!q.cross.length&&q.nav===(w>=1280)&&q.menu===(w<1280)&&q.noindex==='noindex,nofollow'&&q.disabled&&q.csp);
    add('B02',{...k,winter:q.winter,guide:q.guide,active:q.active},q.winter&&q.garlandBottom==='6px'&&(w<1280||!q.active||q.guide)&&(r!==''||q.heroSide));
    if(q.seams)add('B03',{...k,seams:q.seams},q.seamsReady);
-   if(r===''){add('B01',{...k,sources:q.mp4},q.mp4.length===3&&q.mp4.every(s=>s.includes('-r43-'))&&q.poster.every(s=>s.includes('-r4-')));
+   if(r===''){add('B01',{...k,sources:q.mp4},q.mp4.length===3&&q.mp4.every(s=>s.includes('-r44-'))&&q.poster.every(s=>s.includes('-r4-')));
     add('B08',{...k,mobile:q.mobile,card:q.cardOutside,bg:q.bg,height:q.heroHeight},q.cardCount===1&&(q.mobile?q.cardOutside&&q.cardBelow&&q.cardBeforeFooter&&q.alpha.every(a=>a<1&&a>=.60):!q.cardOutside));}
    if((!baseline&&['desktop-100','small-320','iphone-16','fold','ipad','landscape-small'].includes(device)&&['','events/','program/'].includes(r)&&theme==='dark')||(baseline&&['desktop-100','iphone-16'].includes(device)&&['','events/'].includes(r)&&theme==='dark')){await p.evaluate(()=>scrollTo(0,0));await screenshot((baseline?'base-':'')+(r.replace('/','')||'home')+'-'+device+'-'+theme)}
   }

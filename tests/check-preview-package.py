@@ -134,8 +134,8 @@ for name in media_patch:
     assert 0<(root/"assets"/name).stat().st_size<100*1024*1024,name
 home=(root/"index.html").read_text(encoding="utf8")
 for key in ("desktop","mobile","fold"):
-    revision = "r43"
-    assert f'data-src="./assets/kir-hero-20261225-{revision}-{key}.mp4" data-poster="./assets/kir-hero-20261225-r4-{key}.webp"' in home
+    revision = "r44"
+    assert f'data-src="./assets/kir-hero-20261227-{revision}-{key}.mp4" data-poster="./assets/kir-hero-20261225-r4-{key}.webp"' in home
 about=(root/"about"/"index.html").read_text(encoding="utf8")
 assert about.count('class="bio-accordina-video"')==0
 assert music.count('class="promo-tile"')==6
@@ -190,11 +190,15 @@ for name in ("privacy","cookies","legal","consent","terms"):
     assert 'class="legal-toolbar"' in h and 'class="legal-controls"' in h and '#site-footer' in h
 
 # R12: B10 removed only two technical label variants; B14 then changed the same single TV shot in all three.
-assert "kir-hero-20261225-r43-mobile.mp4" in home and "kir-hero-20261225-r41-mobile.mp4" not in home
+assert "kir-hero-20261227-r44-mobile.mp4" in home and "kir-hero-20261225-r43-mobile.mp4" not in home
 assert "(orientation: portrait) and (max-width: 1100px)" in home and "(min-width: 1101px) and (max-width: 1280px) and (orientation: portrait) and (max-aspect-ratio: 4/5)" in home
 import hashlib
 expected_hero={'desktop': '3c6acdcfa3c4cf1ad7efea630a341f002d92241202a49db699ba853ef11a6686', 'fold': '768f4d53429ddae7b59e2d2e7b5d78375f4e10b1ea766f8f5612be106dad39f9', 'mobile': '9cf6fbd76214f9f9d456addeb14d916bfec9bcc9da78e85dc64eb7f41d903af9'}
 for key,expected in expected_hero.items():
     assert hashlib.sha256((root/"assets"/f"kir-hero-20261225-r43-{key}.mp4").read_bytes()).hexdigest()==expected,key
+expected_r44={'fold': 'd69f7cdc6bead97065db58a74371fb50cfe1c41714f16d8720464e4d08fde11a', 'desktop': 'ce311bccdeff5c7c9584ec6b1d259264c5cd00d6f134819a0534feca68c70358', 'mobile': 'cf6b1be34bb0363866b66ef3cd8fa17fa37711f21518bac42110a59d16499b28'}
+for key,expected in expected_r44.items():
+    hero=root/"assets"/f"kir-hero-20261227-r44-{key}.mp4"
+    assert 0<hero.stat().st_size<25_000_000 and hashlib.sha256(hero.read_bytes()).hexdigest()==expected,key
 for f in ("winter-hero-snowflake-r6.svg","winter-hero-snowflake-light-r6.svg"):
     assert (root/"assets"/f).is_file()
