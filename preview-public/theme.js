@@ -1,26 +1,16 @@
-// Economy mode: corroborated network evidence, forgiving initial-load limits and recovery hysteresis.
+// R16: auto economy requires sustained weak network or explicit Save-Data.
 (() => {
   'use strict';
   const root=document.documentElement;
   const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-  const home=/(?:\/|\/index\.html)$/.test(location.pathname)&&!/(?:about|events|media|program|holiday|studio|portfolio)\/(?:index\.html)?$/.test(location.pathname);
-  const readyLimits=home?{normal:4500,weak4g:5900,fast3g:6400}:{normal:4900,weak4g:6300,fast3g:6800};
-  let ready=document.readyState!=='loading',timingSlow=false,networkReason='',candidate='',since=0,recheckTimer,notice,dismissTimer,lastReason='';
-  function tier(){
-    const c=connection||{};
-    if(c.effectiveType==='3g'||(c.downlink>0&&c.downlink<=1.6))return 'fast3g';
-    if((c.downlink>0&&c.downlink<=3)||c.rtt>=140)return 'weak4g';
-    return 'normal';
-  }
-  function slow3g(c){
-    return c.effectiveType==='3g'&&(!Number.isFinite(c.downlink)||c.downlink<=1);
-  }
+  const key='kirienko-traffic-mode-v1';
+  let preference='auto';
+  try {const saved=sessionStorage.getItem(key);if(saved==='full'||saved==='economy')preference=saved;} catch {}
+  let ready=document.readyState!=='loading',timingSlow=false,networkReason='',candidate='',since=0,recheckTimer,notice,dismissTimer,lastReason='',control,status;
   function immediate(){
     const c=connection||{};
     if(c.saveData===true)return 'save-data';
     if(c.effectiveType==='slow-2g'||c.effectiveType==='2g')return 'network';
-    // A real slow-3G startup blocks media immediately; a downgrade during playback is confirmed.
-    if(slow3g(c)&&(root.dataset.trafficMode!=='normal'||networkReason))return 'network';
     return '';
   }
   function stable(kind,wait){
@@ -35,68 +25,88 @@
     clearTimeout(recheckTimer);
     const direct=immediate(),c=connection||{};
     if(direct){networkReason=direct;candidate='';return;}
-    const lowRate=slow3g(c)||(c.downlink>0&&c.downlink<=1);
-    const highDelay=Number.isFinite(c.rtt)&&c.rtt>=500;
-    // A provider's bandwidth / RTT estimate can jump temporarily even on fast Wi-Fi.
-    if(lowRate||highDelay){
+    // 3G by itself, modest bandwidth, and isolated latency are not weak enough.
+    const lowRate=c.downlink>0&&c.downlink<=.65;
+    const slowAndDelayed=c.downlink>0&&c.downlink<=1&&Number.isFinite(c.rtt)&&c.rtt>=650;
+    if(lowRate||slowAndDelayed){
       if(networkReason){networkReason='network';candidate='';}
-      else if(stable('weak',lowRate?3500:6500)){networkReason='network';candidate='';}
+      else if(stable('weak',10000)){networkReason='network';candidate='';}
       return;
     }
-    // Do not restart video the instant a weak connection reports one good sample.
     if(networkReason){
-      if(stable('recovery',12000)){networkReason='';candidate='';}
+      if(stable('recovery',15000)){networkReason='';candidate='';}
     } else candidate='';
   }
   function slowInitialLoad(){
+    // Initial delays are a fallback only for browsers without useful network estimates;
+    // never penalize a known good or moderate connection because a server responds slowly.
+    const c=connection||{};
+    if(c.effectiveType||c.downlink>0||c.rtt>0)return false;
     const get=type=>performance.getEntriesByType?.(type)||[];
     const nav=get('navigation')[0];
-    if((nav?.domContentLoadedEventStart||performance.now())<=readyLimits[tier()])return false;
+    if((nav?.domContentLoadedEventStart||performance.now())<=12000)return false;
     const slow=new Set();
-    // CPU work, late paint and a single stalled request are insufficient evidence.
-    // Check only distinct same-origin transfers during initial loading; exclude cached and media entries.
     for(const entry of [...get('navigation'),...get('resource')]){
       if(!entry.name||!(entry.transferSize>0&&entry.requestStart>0&&entry.responseStart>=entry.requestStart))continue;
       const url=new URL(entry.name,location.href);
       if(url.origin!==location.origin||/^(?:audio|video)$/.test(entry.initiatorType)||/\.(?:mp4|mov|webm|mp3|ogg|m4a|wav)$/i.test(url.pathname))continue;
       const wait=entry.responseStart-entry.requestStart,receive=entry.responseEnd-entry.responseStart;
-      if(wait>=1100||(receive>=1400&&entry.transferSize>=65536&&entry.transferSize*8/receive<=800))slow.add(url.pathname);
-      if(slow.size>=2)return true;
+      if(wait>=1700||(receive>=1800&&entry.transferSize>=65536&&entry.transferSize*8/receive<=600))slow.add(url.pathname);
+      if(slow.size>=3)return true;
     }
     return false;
   }
+  function setPreference(value){
+    preference=['auto','full','economy'].includes(value)?value:'auto';
+    try {if(preference==='auto')sessionStorage.removeItem(key);else sessionStorage.setItem(key,preference);} catch {}
+    sync();
+  }
+  function mountControl(){
+    const parent=document.querySelector('#site-footer .footer-legal');
+    if(!parent||control)return;
+    const box=document.createElement('div');box.className='traffic-setting';
+    const label=document.createElement('label');label.setAttribute('for','traffic-preference');label.textContent='Режим загрузки';
+    control=document.createElement('select');control.id='traffic-preference';control.setAttribute('aria-describedby','traffic-status');
+    for(const [value,title] of [['auto','Автоматически'],['full','Полная версия'],['economy','Экономия трафика']]){const opt=document.createElement('option');opt.value=value;opt.textContent=title;control.append(opt);}
+    control.addEventListener('change',()=>setPreference(control.value));
+    status=document.createElement('p');status.id='traffic-status';status.setAttribute('role','status');
+    box.append(label,control,status);parent.append(box);
+  }
   function hide(){clearTimeout(dismissTimer);notice?.remove();notice=null;}
   function show(why){
-    hide();if(!why||!document.body)return;
+    hide();if(!why||!document.body||preference!=='auto')return;
     notice=document.createElement('aside');notice.className='traffic-notice';
     const msg=document.createElement('span');msg.setAttribute('role','status');
-    msg.textContent=why==='network'?'Низкая скорость соединения. Включен режим экономии трафика.':why==='timing'?'Подтверждена медленная загрузка. Включен режим экономии трафика.':'Включен режим экономии трафика по настройкам браузера.';
+    msg.textContent=why==='network'?'Соединение медленное. Включена экономия трафика.':why==='timing'?'Подтверждена очень медленная загрузка. Включена экономия трафика.':'В браузере включена экономия трафика.';
+    const full=document.createElement('button');full.type='button';full.className='traffic-notice-full';full.textContent='Полная версия';full.addEventListener('click',()=>setPreference('full'));
     const close=document.createElement('button');close.type='button';close.className='traffic-notice-close';close.setAttribute('aria-label','Закрыть уведомление');close.textContent='×';close.addEventListener('click',hide);
-    notice.append(msg,close);document.body.append(notice);dismissTimer=setTimeout(hide,8500);
+    notice.append(msg,full,close);document.body.append(notice);
+    dismissTimer=setTimeout(()=>{if(!notice?.matches?.(':focus-within'))hide();},12000);
   }
   function sync(){
     updateNetwork();
     const old=root.dataset.trafficMode;
-    const why=immediate()||networkReason||(timingSlow?'timing':'');
-    // During initial classification defer hero fetch; an already running hero is not
-    // stopped during a short network pulse. The other page controls stay usable.
-    const mode=why?'economy':ready&&(candidate!=='weak'||old==='normal')?'normal':'pending';
-    root.dataset.trafficMode=mode;
+    const autoWhy=immediate()||networkReason||(timingSlow?'timing':'');
+    const why=preference==='economy'?'manual':preference==='full'?'':autoWhy;
+    const mode=preference==='full'?'normal':why?'economy':ready&&(candidate!=='weak'||old==='normal')?'normal':'pending';
+    root.dataset.trafficMode=mode;root.dataset.trafficPreference=preference;
     if(why)root.dataset.trafficReason=why;else delete root.dataset.trafficReason;
-    if(document.body&&why!==lastReason){lastReason=why;show(why);}
+    if(control){control.value=preference;status.textContent=mode==='economy'?'Сейчас: экономия трафика.':mode==='normal'?'Сейчас: полная версия.':'Проверяем соединение…';}
+    const notify=preference==='auto'?why:'';
+    if(document.body&&notify!==lastReason){lastReason=notify;show(notify);}
     if(old!==mode)window.dispatchEvent(new Event('kir:trafficchange'));
   }
   function loaded(){
-    ready=true;
+    ready=true;mountControl();
     if(!immediate()&&!networkReason)timingSlow=slowInitialLoad();
     sync();
   }
   sync();
   if(ready)loaded();
   else document.addEventListener('DOMContentLoaded',loaded,{once:true});
-  connection?.addEventListener?.('change',sync);
+  connection?.addEventListener?.('change',()=>{timingSlow=false;sync();});
   window.addEventListener('pageshow',event=>{
-    if(event.persisted)candidate='';
+    if(event.persisted){candidate='';try{const saved=sessionStorage.getItem(key);preference=['full','economy'].includes(saved)?saved:'auto';}catch{}}
     sync();
   });
 })();

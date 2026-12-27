@@ -101,8 +101,7 @@
 /* R15: confirmed repertoire relocation; preserve direct-entry anchors. */
 .route-page[data-route="media"] #repertoire,
 .route-page[data-route="media"] #video-feedback{scroll-margin-top:125px}
-/* Apply the modifier only when all six approved promo clips have arrived.
-   With the current two clips, the previously approved composition stays intact. */
+/* R16: six client-approved clips displayed in a responsive gallery. */
 .route-page[data-route="media"] .promo-layout.media-six-clips{
   grid-template-columns:minmax(0,1fr);align-items:start;min-height:0;
 }
@@ -117,3 +116,9 @@
 @media(max-width:600px){
   .route-page[data-route="media"] .media-six-clips .promo-gallery{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep focused/link-targeted cards below the sticky navigation, and preserve title artwork. */
+.route-page[data-route="media"] .media-six-clips .promo-tile{scroll-margin-block-start:110px;aspect-ratio:16/9}
+.route-page[data-route="media"] .media-six-clips .promo-tile img{object-fit:contain;object-position:center}
+.route-page[data-route="media"] .media-six-clips .promo-tile-caption{inset:auto 10px 9px}
+.route-page[data-route="media"] .media-six-clips .promo-tile-caption strong{overflow-wrap:anywhere;line-height:1.2;font-size:clamp(13px,1.3vw,17px)}

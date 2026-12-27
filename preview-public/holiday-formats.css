@@ -21,3 +21,9 @@
 [data-screen="holiday"] .holiday-card-caption{align-self:flex-start;background:#1b120f;color:#fff5e5;padding:10px 12px}
 [data-screen="holiday"] .holiday-card-caption small{display:block;font-size:11px;letter-spacing:.07em;margin-top:6px;color:#f7dfbd}
 @media(max-width:560px){[data-screen="holiday"] .holiday-card-caption{font-size:15px;letter-spacing:.045em}}
+
+/* R16: concise service offer and highlighted working conditions, no extra viewport scroll region. */
+.route-page[data-route="holiday"] .holiday-offerings{margin:8px 0 12px;padding-inline-start:1.15em;color:var(--paper);font:inherit;line-height:1.55}
+.route-page[data-route="holiday"] .holiday-offerings li+li{margin-top:3px}
+.route-page[data-route="holiday"] .holiday-assurances{display:grid;gap:6px;margin:14px 0 18px;font-size:clamp(11px,1vw,13px);line-height:1.35;color:var(--gold)}
+.route-page[data-route="holiday"] .holiday-assurances strong{border-inline-start:2px solid currentColor;padding-inline-start:9px;overflow-wrap:anywhere}

@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261227-r15-prep"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261227-r16-tz4"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -138,7 +138,19 @@ for key in ("desktop","mobile","fold"):
     assert f'data-src="./assets/kir-hero-20261225-{revision}-{key}.mp4" data-poster="./assets/kir-hero-20261225-r4-{key}.webp"' in home
 about=(root/"about"/"index.html").read_text(encoding="utf8")
 assert about.count('class="bio-accordina-video"')==0
-assert music.count('class="bio-accordina-video"')==2
+assert music.count('class="promo-tile"')==6
+assert music.count('class="bio-accordina-video"')==0
+for key in ('perfect','ozera'):
+    assert f'id="clip-{key}"' in music and f'href="#clip-{key}"' in music
+for key in ('duel','hands','house'):
+    filename=f'kir-clip-{key}-review-r16.mp4'
+    assert f'href="../assets/{filename}"' in music and 0<(root/'assets'/filename).stat().st_size<=24_000_000
+for key in ('duel','hands','house','perfect','ozera'):
+    filename=f'kir-clip-{key}-cover-r16.webp'
+    assert f'src="../assets/{filename}"' in music and (root/'assets'/filename).is_file()
+assert 'media-six-clips' in music and 'kir-program-photo-r16.webp' in (root/'photos.css').read_text(encoding='utf8')
+for name in ('kir-program-photo-r16.webp','kir-holiday-corporate-r16.webp','kir-holiday-festival-r16.webp','kir-holiday-wedding-r16.webp','kir-composer-1-r16.webp','kir-composer-2-r16.webp','kir-composer-3-r16.webp'):
+    assert 0<(root/'assets'/name).stat().st_size<600_000,name
 for key in ("perfect","ozera"):
     assert f'href="../assets/kir-accordina-{key}.mp4"' in music
 assert 'youtube.com/watch?v=tA_x2_949M8' not in about
@@ -151,11 +163,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261227-r15-prep"' in html
+    assert 'name="kir-preview-revision" content="20261227-r16-tz4"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261227-r15-prep"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261227-r16-tz4"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.

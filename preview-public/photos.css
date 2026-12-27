@@ -1,6 +1,6 @@
 /* Concert photography: let the subject lead, put controls on the quieter part of the frame. */
 .route-page .program-card {
-  background-image:linear-gradient(0deg,#120e0ce8,transparent 53%),url("assets/kir-program-photo.webp");
+  background-image:linear-gradient(0deg,#120e0ce8,transparent 53%),url("assets/kir-program-photo-r16.webp");
   background-position:50% 48%;
 }
 .route-page .program-title{display:none}

@@ -132,3 +132,14 @@ html[data-theme="light"] .studio-sample-kicker { color: var(--gold); }
 html[data-theme="light"] .studio-sample-duration,
 html[data-theme="light"] .studio-sample-error { color: var(--paper); }
 html[data-theme="light"] .studio-sample .studio-wave-base { opacity: .8; }
+
+/* R16: use the already approved studio portrait as background. */
+.route-page[data-route="studio"] .page-bg.bg-studio{background-image:url("assets/kir-gallery-studio-concept.webp");background-position:62% 40%}
+
+.studio-gallery{width:100%;padding:clamp(35px,6vw,80px) 7%;background:var(--ink);color:var(--paper);border-block-start:1px solid var(--line)}
+.studio-gallery h2{margin:0 0 24px;font:650 clamp(30px,5vw,56px)/1.1 var(--display,var(--sans));letter-spacing:-.04em}
+.studio-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start}
+.studio-gallery-grid figure{margin:0;background:var(--ink);border:1px solid var(--line);aspect-ratio:4/3;min-width:0}
+.studio-gallery-grid img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){.studio-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.studio-gallery-grid{grid-template-columns:minmax(0,1fr)}}

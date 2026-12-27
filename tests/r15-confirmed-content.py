@@ -34,7 +34,7 @@ check('about-repertoire-link', any(urlsplit(a.get('href','')).path=='../media/' 
 check('media-no-duplicate-reviews', not any('kir-review-' in a.get('href','') for a in media_links))
 check('media-reviews-access',any(urlsplit(a.get('href','')).path=='../portfolio/' and urlsplit(a.get('href','')).fragment=='video-feedback' for a in media_links))
 check('portfolio-reviews-preserved', len({a['href'] for a in portfolio_links if 'kir-review-' in a.get('href','')})==3)
-check('unreceived-clips-not-invented', len([a for a in media_links if 'promo-tile' in a.get('class','') and 'data-film' in a])==2)
+check('six-client-clips-exact', {urlsplit(a.get('href','')).path.rsplit('/',1)[-1] for a in media_links if 'promo-tile' in a.get('class','') and 'data-film' in a}=={'kir-accordina-perfect.mp4','kir-accordina-ozera.mp4','events-promo.mp4','kir-clip-duel-review-r16.mp4','kir-clip-hands-review-r16.mp4','kir-clip-house-review-r16.mp4'})
 check('six-grid-prepared', '.media-six-clips' in (root/'showcase.css').read_text(encoding='utf8'))
 for name,ok in result.items():
     print(('PASS' if ok else 'FAIL'),name)
