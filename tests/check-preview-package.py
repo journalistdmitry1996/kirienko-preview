@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261228-r18-tz5"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261228-r19-private-photo"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -163,11 +163,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261228-r18-tz5"' in html
+    assert 'name="kir-preview-revision" content="20261228-r19-private-photo"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261228-r18-tz5"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261228-r19-private-photo"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.
@@ -232,3 +232,14 @@ assert (root/'assets/kir-holiday-wedding-r16.webp').is_file()
 assert 'class="bio-works"' not in music and 'id="repertoire"' in music and 'id="accordina"' in music and len(re.findall(r'class="track-link"',music))==6
 assert '<h1>Музыка и песни<br/><em>на заказ</em></h1>' in studio
 print('PASS: TZ5 supplied TV links, exact wedding photo, repertoire deduplicated and composer title')
+
+# R19: exact client-approved Telegram image in the private-events card.
+private_section=re.search(r'<section id="private-events"[\s\S]+?</section>',holiday).group()
+private_images=TZ5Markup(private_section).images
+assert len(private_images)==1 and private_images[0].get('src')=='../assets/kir-holiday-private-r19.jpg'
+assert private_images[0].get('width')=='1280' and private_images[0].get('height')=='720' and private_images[0].get('loading')=='lazy' and private_images[0].get('alt')
+assert 'srcset' not in private_images[0] and 'kir-gallery-portrait-garmoshka' not in private_section
+private_photo=root/'assets/kir-holiday-private-r19.jpg'
+assert private_photo.stat().st_size==148335 and hashlib.sha256(private_photo.read_bytes()).hexdigest()=='c4395b9691080898645dcdb3a2d49dcc300a999e8b3e0bcfac7b440c41d286f0'
+assert (root/'assets/kir-gallery-portrait-garmoshka.webp').is_file() and (root/'assets/kir-gallery-portrait-garmoshka-thumb.webp').is_file()
+print('PASS: R19 exact private-events image, responsive source and previous portrait preserved')
