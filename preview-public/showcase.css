@@ -122,3 +122,15 @@
 .route-page[data-route="media"] .media-six-clips .promo-tile img{object-fit:contain;object-position:center}
 .route-page[data-route="media"] .media-six-clips .promo-tile-caption{inset:auto 10px 9px}
 .route-page[data-route="media"] .media-six-clips .promo-tile-caption strong{overflow-wrap:anywhere;line-height:1.2;font-size:clamp(13px,1.3vw,17px)}
+
+/* R18 TZ5: single-column video gallery needs a horizontal section index on desktop. */
+@media (min-width:761px){
+  .route-page[data-route="media"] .promo-layout.media-six-clips{row-gap:clamp(16px,2vw,26px)}
+  .route-page[data-route="media"] .inner-page .page-layout.media-six-clips .page-index{writing-mode:horizontal-tb;transform:none;justify-self:start;padding:0}
+  .route-page[data-route="media"] .media-six-clips .page-index i{width:42px;height:1px}
+  .route-page[data-route="media"] .media-six-clips h1 br{display:none}
+}
+.route-page[data-route="media"] #music{scroll-margin-top:125px}
+.route-page[data-route="media"] .music-inner .bio-accordina{margin-top:clamp(24px,4vw,48px);scroll-margin-top:125px}
+.route-page[data-route="media"] .music-inner .bio-accordina h3{margin:0;color:var(--paper);font:690 18px/1.2 var(--display)}
+.route-page[data-route="media"] .music-inner .bio-chapter-links{margin-top:24px}

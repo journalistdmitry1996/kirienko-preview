@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261228-r17-hero-r45"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261228-r18-tz5"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -163,11 +163,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261228-r17-hero-r45"' in html
+    assert 'name="kir-preview-revision" content="20261228-r18-tz5"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261228-r17-hero-r45"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261228-r18-tz5"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.
@@ -207,3 +207,28 @@ for key,expected in expected_r45.items():
     assert 0<hero.stat().st_size<25_000_000 and hashlib.sha256(hero.read_bytes()).hexdigest()==expected,key
 for f in ("winter-hero-snowflake-r6.svg","winter-hero-snowflake-light-r6.svg"):
     assert (root/"assets"/f).is_file()
+
+
+# R18 TZ5: exact client-provided external links and the optimized wedding image.
+from html.parser import HTMLParser
+class TZ5Markup(HTMLParser):
+    def __init__(self, source):
+        super().__init__(); self.tv=[]; self.images=[]; self.feed(source)
+    def handle_starttag(self, tag, attrs):
+        attrs=dict(attrs)
+        if tag=='a' and attrs.get('class')=='bio-tv-reference': self.tv.append(attrs)
+        if tag=='img': self.images.append(attrs)
+links=TZ5Markup(about).tv
+assert [a.get('href') for a in links]==['https://disk.yandex.ru/i/Ud7E2vPFJ7RMLQ','https://disk.yandex.ru/i/WhUnfJXlD3gp0A','https://disk.yandex.ru/i/nweKc4f3MaGaOQ']
+assert all(a.get('target')=='_blank' and set(a.get('rel','').split())=={'noopener','noreferrer'} for a in links)
+assert 'bio-tv-inline' not in about and 'class="bio-tv-references"' in about
+holiday=(root/'holiday/index.html').read_text(encoding='utf8')
+assert 'гарантируем конфиденциальность' not in holiday.lower()
+wedding=[a for a in TZ5Markup(holiday).images if a.get('src')=='../assets/kir-holiday-wedding-r18.jpg']
+assert len(wedding)==1 and wedding[0]['width']=='1600' and wedding[0]['height']=='900' and wedding[0].get('loading')=='lazy' and wedding[0].get('alt')
+photo=root/'assets/kir-holiday-wedding-r18.jpg'
+assert 0<photo.stat().st_size<300_000 and hashlib.sha256(photo.read_bytes()).hexdigest()=='f1ef2dd0b63170d26a655a40b8e9221727b71c7dfcd15cce00cf8702d1577d92'
+assert (root/'assets/kir-holiday-wedding-r16.webp').is_file()
+assert 'class="bio-works"' not in music and 'id="repertoire"' in music and 'id="accordina"' in music and len(re.findall(r'class="track-link"',music))==6
+assert '<h1>Музыка и песни<br/><em>на заказ</em></h1>' in studio
+print('PASS: TZ5 supplied TV links, exact wedding photo, repertoire deduplicated and composer title')

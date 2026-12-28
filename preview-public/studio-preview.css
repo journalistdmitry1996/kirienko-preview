@@ -134,7 +134,7 @@ html[data-theme="light"] .studio-sample-error { color: var(--paper); }
 html[data-theme="light"] .studio-sample .studio-wave-base { opacity: .8; }
 
 /* R16: use the already approved studio portrait as background. */
-.route-page[data-route="studio"] .page-bg.bg-studio{background-image:url("assets/kir-gallery-studio-concept.webp");background-position:62% 40%}
+.route-page[data-route="studio"] .page-bg.bg-studio{background-image:url("assets/kir-gallery-studio-concept.webp");background-position:62% 40%;opacity:.42}
 
 .studio-gallery{width:100%;padding:clamp(35px,6vw,80px) 7%;background:var(--ink);color:var(--paper);border-block-start:1px solid var(--line)}
 .studio-gallery h2{margin:0 0 24px;font:650 clamp(30px,5vw,56px)/1.1 var(--display,var(--sans));letter-spacing:-.04em}
