@@ -33,7 +33,7 @@ check('about-biography-and-gallery-access', 'id="biography"' in about and any(ur
 check('about-music-link-tz5', any(urlsplit(a.get('href','')).path=='../media/' and urlsplit(a.get('href','')).fragment=='music' for a in about_links))
 check('media-no-duplicate-reviews', not any('kir-review-' in a.get('href','') for a in media_links))
 check('media-reviews-access',any(urlsplit(a.get('href','')).path=='../portfolio/' and urlsplit(a.get('href','')).fragment=='video-feedback' for a in media_links))
-check('portfolio-reviews-preserved', len({a['href'] for a in portfolio_links if 'kir-review-' in a.get('href','')})==3)
+check('portfolio-reviews-preserved-and-expanded-tz6', len({a['href'] for a in portfolio_links if 'kir-review-' in a.get('href','') and '-r21-full.mp4' in a.get('href','')})==5)
 check('six-client-clips-exact', {urlsplit(a.get('href','')).path.rsplit('/',1)[-1] for a in media_links if 'promo-tile' in a.get('class','') and 'data-film' in a}=={'kir-accordina-perfect.mp4','kir-accordina-ozera.mp4','events-promo.mp4','kir-clip-duel-review-r16.mp4','kir-clip-hands-review-r16.mp4','kir-clip-house-review-r16.mp4'})
 check('six-grid-prepared', '.media-six-clips' in (root/'showcase.css').read_text(encoding='utf8'))
 for name,ok in result.items():

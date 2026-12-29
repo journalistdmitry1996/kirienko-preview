@@ -27,3 +27,7 @@
 .route-page[data-route="holiday"] .holiday-offerings li+li{margin-top:3px}
 .route-page[data-route="holiday"] .holiday-assurances{display:grid;gap:6px;margin:14px 0 18px;font-size:clamp(11px,1vw,13px);line-height:1.35;color:var(--gold)}
 .route-page[data-route="holiday"] .holiday-assurances strong{border-inline-start:2px solid currentColor;padding-inline-start:9px;overflow-wrap:anywhere}
+
+/* TZ6: pair action without overflow, allow stacking on narrow screens. */
+.route-page[data-route="holiday"] .holiday-review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+.route-page[data-route="holiday"] .holiday-review-actions .button{margin:0}

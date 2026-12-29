@@ -134,3 +134,15 @@
 .route-page[data-route="media"] .music-inner .bio-accordina{margin-top:clamp(24px,4vw,48px);scroll-margin-top:125px}
 .route-page[data-route="media"] .music-inner .bio-accordina h3{margin:0;color:var(--paper);font:690 18px/1.2 var(--display)}
 .route-page[data-route="media"] .music-inner .bio-chapter-links{margin-top:24px}
+
+/* R21 / TZ6: longer approved copy, independent medals and private feedback. */
+.portfolio-story-grid .credit-entry p+p{margin-top:10px}
+.portfolio-achievements{margin:12px 0 0;padding-inline-start:1.25em}
+.portfolio-achievements li+li{margin-top:.45em}
+.recognition-medals{border:1px solid var(--line);border-inline-start:3px solid var(--gold);padding:clamp(16px,3vw,26px);margin:0 0 22px;max-width:100%}
+.recognition-medals p:not(.eyebrow){margin:0}
+.review-private{margin-top:clamp(32px,5vw,60px);padding-top:clamp(24px,4vw,36px);border-top:1px solid var(--line);scroll-margin-top:125px}
+.review-private .showcase-head{margin-bottom:16px}
+.review-private .clip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bio-accordina-more{color:var(--gold);text-decoration:underline;text-underline-offset:4px;display:inline-flex;min-height:44px;align-items:center}
+@media(max-width:620px){.review-private .clip-grid{grid-template-columns:minmax(0,1fr)}}

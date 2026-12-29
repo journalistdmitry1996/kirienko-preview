@@ -26,12 +26,12 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'applicat
         const p=await ctx.newPage();
         p.on('pageerror',e=>errors.push(name+': '+String(e)));
         for(const route of ['', 'about/', 'media/', 'portfolio/','events/','program/','holiday/','studio/']){
-          await p.goto(base+route+'?v=20261228-r20-header-typography');
+          await p.goto(base+route+'?v=20261229-r21-tz6');
           const m=await p.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,heads:document.querySelectorAll('h1').length,disabled:!!document.querySelector('#request-preview fieldset[disabled]'),noindex:document.querySelector('meta[name=robots]')?.content?.includes('noindex'),csp:document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&!(i.closest('dialog:not([open])')&&!i.getAttribute('src'))).map(i=>i.src)}));
           check(name+' '+route+' document contract',m.scroll<=m.width+1&&m.heads===1&&m.disabled&&m.noindex&&!!m.csp&&!m.broken.length,m);
           if([393,1366].includes(width)&&['','about/','media/'].includes(route))await p.screenshot({path:path.join(out,name+'-'+(route.replace('/','')||'home')+'.png'),fullPage:true,animations:'disabled'});
         }
-        await p.goto(base+'about/?v=20261228-r20-header-typography#accordina');
+        await p.goto(base+'about/?v=20261229-r21-tz6#accordina');
         check(name+' legacy accordina anchor',await p.locator('#accordina').count()===1);
         await p.locator('a[href*="#accordina"]').first().click();
         await p.waitForURL(/\/media\/.*#accordina$/);
@@ -39,19 +39,27 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'applicat
         await p.locator('a[href*="#video-feedback"]').first().click();
         await p.waitForURL(/\/portfolio\/.*#video-feedback$/);
         check(name+' canonical feedback target',await p.locator('#video-feedback').count()===1);
-        await p.goto(base+'media/?v=20261228-r20-header-typography');
+        await p.goto(base+'media/?v=20261229-r21-tz6');
         const grid=await p.locator('#media-videos').evaluate(e=>({count:e.querySelectorAll('.promo-tile').length,columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,overflow:e.scrollWidth>e.clientWidth+1}));
         check(name+' six clip layouts',grid.count===6&&grid.columns===(width<=600?1:width<=960?2:3)&&!grid.overflow,grid);
-        await p.goto(base+'holiday/?v=20261228-r20-header-typography');
+        await p.goto(base+'holiday/?v=20261229-r21-tz6');
         check(name+' holiday order',JSON.stringify(await p.locator('.holiday-format').evaluateAll(a=>a.map(e=>e.id)))===JSON.stringify(['corporate','festivals','weddings','private-events']));
-        await p.goto(base+'studio/?v=20261228-r20-header-typography');
+        const actions=await p.locator('.holiday-review-actions').evaluate(e=>({count:e.querySelectorAll('a').length,scroll:e.scrollWidth,client:e.clientWidth}));
+        check(name+' holiday review CTA',actions.count===2&&actions.scroll<=actions.client+1,actions);
+        await p.locator('.holiday-review-actions a[href*="#private-reviews"]').click();
+        await p.waitForURL(/\/portfolio\/.*#private-reviews$/);
+        const review=await p.locator('#private-reviews').evaluate(e=>({count:e.querySelectorAll('[data-film]').length,scroll:e.scrollWidth,client:e.clientWidth,positive:e.getBoundingClientRect().height>0}));
+        check(name+' private review target',review.count===2&&review.scroll<=review.client+1&&review.positive,review);
+        check(name+' five full review links',await p.locator('a[data-film][href*="-r21-full.mp4"]').count()===5);
+        check(name+' medal block',await p.locator('.recognition-medals').count()===1);
+        await p.goto(base+'studio/?v=20261229-r21-tz6');
         check(name+' studio gallery',await p.locator('.studio-gallery-grid img').count()===3);
-        await p.goto(base+'?v=20261228-r20-header-typography');
+        await p.goto(base+'?v=20261229-r21-tz6');
         await p.locator('#traffic-preference').selectOption('economy');
         check(name+' manual economy',await p.locator('html').getAttribute('data-traffic-mode')==='economy');
         await p.locator('#traffic-preference').selectOption('full');
         check(name+' manual full',await p.locator('html').getAttribute('data-traffic-mode')==='normal');
-        await p.goto(base+'about/?v=20261228-r20-header-typography');
+        await p.goto(base+'about/?v=20261229-r21-tz6');
         check(name+' manual full session',await p.locator('#traffic-preference').inputValue()==='full'&&await p.locator('html').getAttribute('data-traffic-mode')==='normal');
         await p.locator('#traffic-preference').selectOption('auto');
         check(name+' auto restored',await p.locator('html').getAttribute('data-traffic-preference')==='auto');

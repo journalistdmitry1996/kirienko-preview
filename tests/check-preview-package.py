@@ -79,19 +79,19 @@ for section, count_min in (("portfolio", 1), ("media", 0)):
     page=root/section/"index.html"
     markup=ShowcaseMarkup()
     markup.feed(page.read_text(encoding="utf8"))
-    # Portfolio also links one existing clip beside the opening career figures.
+    # TZ6: five complete reviews, opening featured clip removed.
     names=[pathlib.Path(urlsplit(tag["href"]).path).name for tag in markup.clips]
     expected=[]
     if section=="portfolio":
-        expected.extend(["kir-review-mezen.mp4", "kir-review-moscow.mp4", "kir-review-vidnoe.mp4", "kir-review-mezen.mp4"])
-        assert markup.clips[0].get("class")=="portfolio-featured-review"
+        expected.extend(["kir-review-moscow-r21-full.mp4", "kir-review-mezen-r21-full.mp4", "kir-review-vidnoe-r21-full.mp4", "kir-review-birthday-r21-full.mp4", "kir-review-corporate-r21-full.mp4"])
+        assert not any(tag.get("class")=="portfolio-featured-review" for tag in markup.clips)
     assert sorted(names)==sorted(expected), (section, names)
     assert len(markup.gallery_links)>=count_min
     assert len(markup.gallery_links)==len(markup.images)
     for tag,key,suffix,max_bytes,pattern in (
         (markup.gallery_links,"href",".webp",400_000,r"kir-gallery-"),
         (markup.images,"src",".webp",42_000,r"kir-gallery-"),
-        (markup.clips,"href",".mp4",2_500_000,r"kir-review-"),
+        (markup.clips,"href",".mp4",15_000_000,r"kir-review-"),
     ):
         for attrs in tag:
             url=urlsplit(attrs[key])
@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261228-r20-header-typography"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261229-r21-tz6"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -163,11 +163,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261228-r20-header-typography"' in html
+    assert 'name="kir-preview-revision" content="20261229-r21-tz6"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261228-r20-header-typography"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261229-r21-tz6"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.
@@ -180,10 +180,14 @@ assert "transform:scaleX(0);opacity:0" in patch
 assert ".route-page .header>.winter-toggle-header:not([hidden]){display:inline-flex" in patch
 assert "data-winter-available" in (root/"theme.js").read_text(encoding="utf8")
 
-# R11 acceptance guard: no disallowed TV citation, one responsive event link, legal control bar.
+# R21 TZ6 explicitly permits one textual Factor-A credit on portfolio, but not a media link or citation elsewhere.
 for page in root.rglob("*.html"):
     text=page.read_text(encoding="utf8")
-    assert not re.search(r"Фактор[\s–—-]*[АA]",text,re.I),page
+    mentions=re.findall(r"Фактор[\s–—-]*[АA]",text,re.I)
+    if page==root/"portfolio"/"index.html":
+        assert len(mentions)==1 and '«Фактор-А» и «Главная сцена»' in text,page
+    else:
+        assert not mentions,page
 assert home.count('id="next-live"')==1 and 'class="home-next-live-slot" hidden' in home
 for name in ("privacy","cookies","legal","consent","terms"):
     h=(root/(name+".html")).read_text(encoding="utf8")
@@ -243,3 +247,17 @@ private_photo=root/'assets/kir-holiday-private-r19.jpg'
 assert private_photo.stat().st_size==148335 and hashlib.sha256(private_photo.read_bytes()).hexdigest()=='c4395b9691080898645dcdb3a2d49dcc300a999e8b3e0bcfac7b440c41d286f0'
 assert (root/'assets/kir-gallery-portrait-garmoshka.webp').is_file() and (root/'assets/kir-gallery-portrait-garmoshka-thumb.webp').is_file()
 print('PASS: R19 exact private-events image, responsive source and previous portrait preserved')
+
+# R21: client TZ6 content and safe navigation.
+portfolio=(root/"portfolio"/"index.html").read_text(encoding="utf8")
+media=(root/"media"/"index.html").read_text(encoding="utf8")
+holiday=(root/"holiday"/"index.html").read_text(encoding="utf8")
+assert "portfolio-featured-review" not in portfolio and "ФРАГМЕНТ ОТЗЫВА" not in portfolio
+assert 'id="private-reviews"' in portfolio and '#private-reviews' in holiday
+assert "Отзывы администрации о сольных концертах Андрея Кириенко." in portfolio
+assert "Композитор, работа с артистами" in portfolio and "На сцене · визуализация" in portfolio
+assert 'class="recognition-medals"' in portfolio and 'Весь список наград и благодарностей (22)' in portfolio
+assert portfolio.count('class="credit-entry"')==26,(portfolio.count('class="credit-entry"'))
+assert "В аккордину дуют" not in media and "Аккордина — редчайший" in media
+assert "Узнайте подробнее про аккордину" in media
+print("PASS: R21 portfolio, full reviews, and accordina requirements")
