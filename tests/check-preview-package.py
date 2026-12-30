@@ -114,7 +114,7 @@ for page in pages:
     page_html=(root/page/"index.html").read_text(encoding="utf8")
     assert page_html.count('class="header-ticket"')==1, page
     prefix="./" if page=="" else "../"
-    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261229-r21b-tz6"' in page_html, page
+    assert f'class="header-ticket" data-page="events" href="{prefix}events/?v=20261230-r22-photos"' in page_html, page
     assert 'id="cooperation" tabindex="-1"' in page_html and 'patch-20261224.css?v=' in page_html, page
 footer=(root/"footer.js").read_text(encoding="utf8")
 assert not re.search(r'https://t\.me/\+\d{10,}',footer)
@@ -163,11 +163,11 @@ print("PASS: local program/accordina assets and all silent-banner source variant
 from urllib.parse import urlsplit,parse_qs
 for page in pages:
     html=(root/page/"index.html").read_text(encoding="utf8")
-    assert 'name="kir-preview-revision" content="20261229-r21b-tz6"' in html
+    assert 'name="kir-preview-revision" content="20261230-r22-photos"' in html
     for href in re.findall(r'<a\b[^>]*?\bhref="([^"]+)"',html):
         url=urlsplit(href)
         if not url.scheme and not url.netloc and (url.path in ("./","../") or re.fullmatch(r"\.\.?/(about|events|media|program|holiday|studio|portfolio)/",url.path)):
-            assert parse_qs(url.query).get("v")==["20261229-r21b-tz6"],(page,href)
+            assert parse_qs(url.query).get("v")==["20261230-r22-photos"],(page,href)
 print("PASS: all preview route navigation retains the deployment revision")
 
 # Compact desktop breakpoint is shared; mobile retains the original toggle.
@@ -261,3 +261,17 @@ assert portfolio.count('class="credit-entry"')==26,(portfolio.count('class="cred
 assert "В аккордину дуют" not in media and "Аккордина — редчайший" in media
 assert "Узнайте подробнее про аккордину" in media
 print("PASS: R21 portfolio, full reviews, and accordina requirements")
+
+# R22: client-supplied project photos, one stage replacement, balanced portrait group.
+portfolio=(root/'portfolio'/'index.html').read_text(encoding='utf8')
+def r22_group(name):
+    m=re.search(r'<section class="photo-group" id="'+name+r'">(.*?)</section>',portfolio,re.S)
+    assert m, name
+    return re.findall(r'<a href="\.\./assets/(kir-gallery-[^"\s]+\.webp)" data-gallery>',m.group(1))
+assert portfolio.index('id="photo-projects"') < portfolio.index('id="photo-portrait"') < portfolio.index('id="photo-concert"')
+assert r22_group('photo-projects')==[f'kir-gallery-{name}-r22.webp' for name in ('project-northern-ensemble','project-diploma','project-festival')]
+assert r22_group('photo-portrait')==['kir-gallery-portrait-accordina-clean-r22.webp','kir-gallery-portrait-garmoshka.webp','kir-gallery-portrait-bayan-seated-r22.webp','kir-gallery-portrait-bayan-dark-r22.webp']
+concert=r22_group('photo-concert')
+assert len(concert)==12 and 'kir-gallery-concert-main-r22.webp' in concert and 'kir-gallery-concert-dark-stage.webp' in concert and 'kir-gallery-concert-outdoor-stage.webp' not in concert
+assert '<a href="#photo-projects">Творческие проекты</a>' in portfolio
+print('PASS: R22 new project photographs, approved stage replacement and 2+2 portraits')
